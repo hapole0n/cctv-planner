@@ -1,0 +1,24 @@
+\section{Ocena funkcji pod kątem opieki nad osobami starszymi, chorymi i niepełnosprawnymi}
+Wyniki z~zajęć i~nasze uwagi o~przydatności funkcji w~opiece zebraliśmy w~tabeli~\ref{tab:ocena}.
+
+\begin{tabela}{Ocena sprawdzonych funkcji}{ocena}{opracowanie własne.}
+\begin{tabularx}{\szertab}{|Y|Y|Y|Y|}
+\hline
+\nagll{Funkcja} & \nagl{Wynik na zajęciach} & \nagl{Do czego może się przydać w~opiece} & \nagl{Ograniczenia} \\ \hline
+\blok{Detekcja ruchu} & działała, na liście alarmów pojawiały się wpisy & sygnał o~ruchu w~wybranej strefie, np. przy łóżku albo przy drzwiach w~nocy, gdy osoba wstaje lub wychodzi & reaguje na każdy ruch w~strefie, także zwykły, więc trzeba dobrać strefę, czułość i~próg; bez ustawionego zegara historia zdarzeń jest mało przydatna \\ \hline
+\blok{Detekcja twarzy} & działała, kamera zaznaczała twarze zielonymi ramkami & zdjęcie osoby, która weszła do pokoju, np. do sprawdzenia, kto odwiedził podopiecznego & wykrywa twarz zwróconą do kamery, twarzy z~profilu nie zaznaczyła; rozpoznawania osób nie ustawialiśmy \\ \hline
+\blok{Przekroczenie linii} (IVS) & kamera reagowała & linia w~drzwiach pokoju albo przy wyjściu z~mieszkania; alarm, gdy osoba wychodzi, np. w~nocy; kierunek \kod{A->B} lub \kod{B->A} daje reakcję tylko na wyjście & linię trzeba narysować w~dobrym miejscu; filtr obiektu może ograniczać fałszywe alarmy \\ \hline
+\blok{Intruz} (IVS) & kamera reagowała & strefa przy niebezpiecznym miejscu, np. schodach, kuchence albo drzwiach balkonowych; alarm, gdy osoba do niej wejdzie & strefa musi obejmować całe niebezpieczne miejsce \\ \hline
+\blok{Mapa cieplna} & działała & miejsca, w~których osoba przebywa najczęściej; zmiana aktywności w~dłuższym czasie, np. dużo mniej ruchu niż zwykle & nie daje alarmu od razu, to narzędzie do analizy \\ \hline
+\blok{Liczenie ludzi} & nie zadziałało & informacja, czy ktoś jest w~pokoju i~ile osób weszło i~wyszło & prawdopodobnie wymaga montażu kamery nad przejściem \\ \hline
+\blok{Detekcja audio} & nie zadziałała & reakcja na krzyk, głośny upadek albo wołanie o~pomoc & prawdopodobnie potrzebny jest mikrofon \\ \hline
+\end{tabularx}
+\end{tabela}
+
+Alarm musi dotrzeć do opiekuna. Na zajęciach oglądaliśmy go tylko w~zakładce \blok{Alarm}. W~prawdziwym systemie służą do tego opcje przy funkcjach: \blok{Wyślij e-mail}, \blok{Wyjście przekaźnikowe} (np. sygnalizator albo przekazanie alarmu do systemu budynku), \blok{Nagrania} i~\blok{Zdjęcie}.
+
+Kamera pokazywała rok 2000. Przed użyciem trzeba ustawić czas, najlepiej z~synchronizacją z~serwerem czasu, bo inaczej nie wiadomo, kiedy coś się stało.
+
+Obraz z~pokoju chorej osoby to dane wrażliwe. Lepiej, gdy opiekun dostaje alarm i~zdjęcie, niż gdy ogląda obraz przez cały czas. Miejsca prywatne można wyłączyć strefą wykluczenia, a~login i~hasło z~instrukcji trzeba zmienić przed użyciem w~opiece.
+
+Nasze kłopoty z~połączeniem pokazują, że sieć trzeba raz dobrze ustawić i~sprawdzić. Od opiekuna nie można oczekiwać, że będzie zmieniał adresy i~przeglądarki.

@@ -1,0 +1,18 @@
+\section{Funkcje IVS}
+\subsection{Przekroczenie linii}
+Funkcje IVS są w~\blok{Ustawienia} → \blok{Zdarzenia} → \blok{IVS}, w~zakładce \blok{IVS} (druga zakładka to \blok{Ustawienia ogólne}). Lista reguł ma kolumny \blok{Num.}, \blok{Nazwa} i~\blok{Typ zasady} oraz przyciski plus i~minus do dodawania i~usuwania reguł (rys.~\ref{rys:r13_ivs_linia}). Na liście było pięć reguł. Używaliśmy tylko dwóch pierwszych: \blok{Zasada1} typu \blok{Przekroczenie linii} i~\blok{Zasada2} typu \blok{Intruz}. Reguł 3–5 nie ruszaliśmy.
+
+Reguła \blok{Przekroczenie linii} zgłasza zdarzenie, gdy ktoś przejdzie przez narysowaną linię. Narysowaliśmy pionową zieloną linię \blok{Zasada1} ze strzałką. W~polu \blok{Kierunek} rozwinięta lista miała opcje \kod{A->B}, \kod{B->A} i~\kod{A<->B}. Wybraliśmy \kod{A<->B}, więc kamera reagowała na przejście w~obie strony. Zaznaczone były \blok{Filtr obiektu}, \blok{Nagrania} (10~s), \blok{Wyjście przekaźnikowe} (10~s) i~\blok{Zdjęcie}. \blok{Wyślij e-mail} był odznaczony. W~polu \blok{Obiekt efektywny} widać opcję \blok{Pojazd silnikowy}, odznaczoną. Parametry obejmują też \blok{Okres}.
+
+\zdjecie{r13_ivs_linia}{0.9}{IVS – lista reguł, linia \blok{Zasada1}, parametry i~lista kierunków}
+
+Reguła reagowała: kamera zgłaszała zdarzenie, gdy ktoś przeszedł przez linię. Taką linię można narysować w~drzwiach pokoju albo przy wyjściu z~mieszkania.
+
+\subsection{Intruz}
+Drugą regułą był \blok{Intruz}, czyli \blok{Zasada2}. Zamiast linii rysuje się strefę; na podglądzie jest to zielony prostokąt z~napisem „Zasada2”, a~w~strefie widać osobę (rys.~\ref{rys:r14_ivs_intruz}). Na liście obie reguły, \blok{Zasada1} i~\blok{Zasada2}, były zaznaczone.
+
+W~polu \blok{Akcja} wybraliśmy \blok{Pojawienie}, czyli alarm, gdy obiekt pojawi się w~strefie. Druga opcja, \blok{Przejście}, została odznaczona. Włączyliśmy \blok{Filtr obiektu}, a~jako \blok{Obiekt efektywny} zaznaczyliśmy \blok{Człowiek} (\blok{Pojazd silnikowy} został odznaczony). \blok{Nagrania} i~\blok{Wyjście przekaźnikowe} (po 10~s) oraz \blok{Wyślij e-mail} były odznaczone, a~\blok{Zdjęcie} zaznaczone. Parametry obejmują też \blok{Okres}.
+
+\zdjecie{r14_ivs_intruz}{0.9}{IVS – reguła \blok{Zasada2} (\blok{Intruz}), strefa i~parametry}
+
+Obie reguły reagowały: kamera zgłaszała zdarzenie, gdy ktoś wszedł do strefy. Strefę można ustawić przy miejscu niebezpiecznym dla podopiecznego, na przykład przy schodach albo kuchence.

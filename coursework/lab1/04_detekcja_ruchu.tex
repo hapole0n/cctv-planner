@@ -1,0 +1,18 @@
+\section{Detekcja ruchu}
+\subsection{Ustawienia}
+Detekcję ruchu włącza się w~\blok{Ustawienia} → \blok{Zdarzenia} → \blok{Detekcja wideo}, w~zakładce \blok{Detekcja ruchu} (obok są \blok{Naruszenie wideo} i~\blok{Zmiana sceny}). Zaznaczyliśmy opcję \blok{Włącz}. Pole \blok{Usuń drgania} miało wartość 5~s; ogranicza ono powtarzanie alarmów przy ciągłym ruchu. Przycisk \blok{Okres} otwiera harmonogram, czyli dni i~godziny działania detekcji. Opóźnienie alarmu wynosiło 10~s. Opcje \blok{Nagrania}, \blok{Wyjście przekaźnikowe}, \blok{Wyślij e-mail} i~\blok{Zdjęcie} zostały odznaczone, więc alarm oglądaliśmy tylko w~przeglądarce (rys.~\ref{rys:r07_detekcja_ruchu}).
+
+\zdjecie{r07_detekcja_ruchu}{0.95}{Detekcja ruchu – ustawienia i~okno \blok{Obszar} ze strefą Region1}
+
+W~oknie \blok{Obszar} wybiera się część obrazu, w~której kamera szuka ruchu. Siatka nakłada się na obraz, a~zaznaczona na czerwono część to strefa detekcji. Do wyboru są cztery strefy (czerwona, żółta, niebieska i~zielona). Nasza strefa nazywała się \kod{Region1}, czułość wynosiła \kod{25}, a~próg \kod{47}. Im wyższa czułość, tym mniejszy ruch zauważa kamera. Próg mówi, jak duża część strefy musi się zmienić, żeby powstał alarm. Pod suwakami jest wykres: zielone słupki pokazują ruch poniżej progu, a~czerwone ruch, który próg przekroczył. W~oknie są jeszcze przyciski \blok{Usunąć wszystko}, \blok{Usuń}, \blok{Zapisz} i~\blok{Anuluj}.
+
+Taka strefa nadaje się do pilnowania wybranego miejsca, na przykład okolicy łóżka albo drzwi.
+
+\subsection{Sprawdzenie}
+Działanie detekcji sprawdzaliśmy w~górnej zakładce \blok{Alarm}. Lista ma kolumny \blok{Num.}, \blok{Czas}, \blok{Typ alarmu} i~\blok{IP źródła}. Gdy poruszaliśmy się przed kamerą w~strefie, na liście pojawiały się kolejne wpisy \blok{Detekcja ruchu}. Na rysunku~\ref{rys:r08a_alarm_1} widać listę z~jednym wpisem i~z~pięcioma wpisami. Czas przy wpisach pochodzi z~zegara kamery (data \kod{2000-01-01}, godziny około 03:20).
+
+\zdjeciapion{r08a_alarm_1}{r08b_alarm_5}{0.95}{Lista alarmów: u~góry po pierwszym zdarzeniu, na dole po pięciu}
+
+Po lewej stronie zakładki \blok{Alarm} wybiera się \blok{Typ alarmu}, czyli rodzaje zdarzeń na liście. Na rysunku~\ref{rys:r09_alarm_7} zaznaczone były \blok{Detekcja ruchu}, \blok{Detekcja audio} i~\blok{IVS}. Lista zawierała wtedy siedem wpisów \blok{Detekcja ruchu}. Opcja \blok{Wyskakujące okna} była odznaczona.
+
+\zdjecie{r09_alarm_7}{1.0}{Lista alarmów z~wybranymi typami zdarzeń i~siedmioma wpisami}

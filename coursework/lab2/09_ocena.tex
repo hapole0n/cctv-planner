@@ -1,0 +1,24 @@
+\section{Ocena rozwiązań pod kątem bezpieczeństwa}\label{sec:ocena}
+Sprawdzone funkcje i~ich znaczenie dla bezpieczeństwa obiektu zebraliśmy w~tabeli~\ref{tab:ocena}.
+
+\begin{tabela}{Ocena sprawdzonych funkcji}{ocena}{opracowanie własne.}
+\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{3.5pt}% ciaśniej niż we wzorze (1,45; 5 pt), żeby tabela zmieściła się pod tytułem rozdziału
+\begin{tabularx}{\szertab}{|>{\hsize=0.62\hsize}Y|>{\hsize=0.96\hsize}Y|>{\hsize=1.12\hsize}Y|>{\hsize=1.30\hsize}Y|}
+\hline
+\nagll{Funkcja} & \nagl{Co sprawdziliśmy} & \nagl{Znaczenie dla bezpieczeństwa} & \nagl{Uwagi} \\ \hline
+\blok{Zarządzanie kontami} & dodanie dwóch nowych kont & każdy użytkownik ma tylko potrzebne uprawnienia, także do wybranych kanałów (kamer) & nasze konta miały prawie pełne uprawnienia; w~prawdziwym systemie konto operatora powinno mieć np. tylko podgląd i~odtwarzanie \\ \hline
+\blok{Log operacji} & okno wyszukiwania zdarzeń z~eksportem do pliku CSV & da się sprawdzić, kto i~kiedy coś zmieniał w~systemie & – \\ \hline
+\blok{Program narzędziowy} & wyszukanie urządzeń w~sieci z~adresami IP i~MAC & szybki spis urządzeń w~sieci; łatwo zauważyć obce urządzenie & jest też kalkulator dysku do planowania miejsca na nagrania \\ \hline
+\blok{Podgląd bieżący} & obraz z~kamery i~podział na kilka okien podglądu & operator widzi obraz z~wielu kamer naraz & – \\ \hline
+\blok{PC-NVR} i~automatyczne nagrywanie & nagrywanie strumienia 1, pre-alarm i~post-alarm po 30~s, pliki po 1~min & jest materiał z~chwil przed zdarzeniem i~po nim & miejsce na dysku jest ograniczone (pojemność folderu 10~GB) \\ \hline
+\blok{Odtwarzanie} i~\blok{Player} & odnalezienie i~obejrzenie nagrań & szybkie odszukanie zdarzenia w~kalendarzu, na osi czasu i~za pomocą filtra nagrań & – \\ \hline
+\blok{Reguły alarmów} & ruch i~zasłonięcie kamery; reakcja działała & operator od razu widzi zdarzenie; zasłonięcie kamery to sygnał próby sabotażu & powiadomienia w~ustawieniach aplikacji były wyłączone; w~prawdziwym systemie lepiej je włączyć \\ \hline
+Aplikacje mobilne & nie udało się połączyć z~kamerą & dostęp do kamer poza stanowiskiem & wymaga połączenia z~Internetem, więc trzeba zadbać o~bezpieczne hasła i~dostęp \\ \hline
+\end{tabularx}
+\end{tabela}
+
+W~BCS Manager jeden program obejmuje kamery, nagrania, alarmy i~konta użytkowników. Dzięki temu łatwiej kontrolować cały system i~sprawdzić, kto co w~nim robił.
+
+Nagrywanie z~czasem pre-alarmu i~post-alarmu daje materiał z~całego zdarzenia, a~nie tylko z~chwili alarmu. Reguła na zasłonięcie kamery reaguje na próbę sabotażu.
+
+Cały system zależy od sieci. Nasze kłopoty ze stroną kamery pokazały, że sieć trzeba raz dobrze ustawić i~sprawdzić. Dostęp do kamer z~telefonu przez Internet to wygoda, ale też dodatkowe ryzyko. Trzeba wtedy chronić konta mocnymi hasłami i~dawać użytkownikom tylko potrzebne uprawnienia.

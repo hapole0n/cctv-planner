@@ -63,8 +63,8 @@ class Camera:
         depth, right, up = self.local(x, y, z)
         if depth <= 0:
             return None
-        k = self.scale / depth
-        return self.pixels[0] / 2 + right * k, self.pixels[1] / 2 - up * k
+        down = self.pixels[1] * self.focal / self.sensor[1]
+        return self.pixels[0] / 2 + right * self.scale / depth, self.pixels[1] / 2 - up * down / depth
 
     def sees(self, x: float, y: float, z: float) -> bool:
         """Inside the picture. Walls and shelves are not asked here, see vision.py."""

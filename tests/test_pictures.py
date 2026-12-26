@@ -1,0 +1,80 @@
+import math
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from cctvplan.camera import Camera
+from cctvplan.cli import main
+from cctvplan.drawing import svg
+from cctvplan.masks import clip, hull, mask_of, masks, paint
+from cctvplan.render import camera_picture, person
+from cctvplan.vision import area
+
+from .conftest import ROOT
+
+
+def test_hull_and_clip():
+    assert sorted(hull([(0, 0), (2, 0), (2, 2), (0, 2), (1, 1)])) == [(0, 0), (0, 2), (2, 0), (2, 2)]
+    assert area(clip([(-1, -1), (3, -1), (3, 3), (-1, 3)], (0, 0, 2, 2))) == pytest.approx(4)
+    assert clip([(5, 5), (6, 5), (6, 6)], (0, 0, 2, 2)) == []
+
+
+def test_mask_covers_every_point_of_the_room():
+    rng = np.random.default_rng(2)
+    r, h = (6.0, 1.0, 8.0, 2.5), 2.1
+    for c in (Camera(yaw=10, tilt=15), Camera(x=7, y=2, z=2.7, yaw=30, tilt=30), Camera(x=5.9, y=4, yaw=-60, tilt=25)):
+        m = mask_of(c, r, h)
+        im = Image.new("L", c.pixels)
+        from PIL import ImageDraw
+
+        ImageDraw.Draw(im).polygon([tuple(v) for v in m], fill=255)
+        a = np.asarray(im)
+        n = 0
+        for p in rng.uniform((r[0], r[1], 0), (r[2], r[3], h), (3000, 3)):
+            if c.sees(*p) and c.local(*p)[0] > .1:
+                u, v = c.project(*p)
+                assert a[min(int(v), 1079), min(int(u), 1919)] == 255
+                n += 1
+        assert n > 20
+
+
+def test_room_behind_the_camera_needs_no_mask():
+    assert mask_of(Camera(yaw=180), (6, 1, 8, 2), 2.1) == []
+
+
+def test_masks_of_the_first_guess(shop):
+    assert len(masks(shop, shop.cameras[1])) == 2
+    im = paint(Image.new("RGB", (100, 100), "white"), [[(10, 10), (50, 10), (50, 50), (10, 50)]])
+    assert im.getpixel((30, 30)) == (0, 0, 128) and im.getpixel((70, 70)) == (255, 255, 255)
+
+
+def test_picture_agrees_with_the_projection(shop):
+    """The ray tracer and the formula put the head on the same pixel."""
+    c = shop.cameras[1]
+    x, y = 3.0, 1.9
+    empty = camera_picture(shop, c, width=480, height=270, aa=1).astype(int)
+    full = camera_picture(shop, c, [person(x, y, math.pi)], width=480, height=270, aa=1).astype(int)
+    rows_, cols = np.nonzero(np.abs(full - empty).sum(-1) > 30)
+    u, v = c.project(x, y, 1.78)
+    assert rows_.min() == pytest.approx(v / 4, abs=3)
+    body = [c.project(x, y, z)[0] / 4 for z in (.9, 1.7)]
+    assert cols.min() < min(body) and cols.max() > max(body)
+    window = camera_picture(shop, c, width=480, height=270, window=(100, 50, 60, 40), aa=1)
+    assert np.abs(window.astype(int) - empty[50:90, 100:160]).max() <= 1
+
+
+def test_svg_and_command_line(shop, tmp_path, capsys):
+    import xml.etree.ElementTree as ET
+
+    ET.fromstring(svg(shop, shop.cameras, .25))
+    plan = str(ROOT / "plans/shop.yaml")
+    assert main(["check", plan]) == 0
+    assert main(["lens", "--focal", "4"]) == 0
+    assert main(["disk", "--gb", "10", "--mbit", "4"]) == 0
+    assert "5.3 hours" in capsys.readouterr().out
+    assert main(["draw", plan, "-o", str(tmp_path / "a.svg")]) == 0
+    Image.new("RGB", (200, 100), "white").save(tmp_path / "a.png")
+    assert main(["mask", str(tmp_path / "a.png"), str(tmp_path / "b.png"), "--box", ".5", "0", "1", "1"]) == 0
+    b = Image.open(tmp_path / "b.png")
+    assert b.getpixel((150, 50)) == (0, 0, 128) and b.getpixel((50, 50)) == (255, 255, 255)

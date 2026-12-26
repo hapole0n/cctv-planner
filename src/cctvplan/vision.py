@@ -14,6 +14,7 @@ from .plan import Plan
 @njit(cache=True, fastmath=True)
 def blocked(ax, ay, az, bx, by, bz, solids):
     """Does a box stand between a and b? A line that only touches a side is free."""
+    ax, ay, az = 1.0 * ax, 1.0 * ay, 1.0 * az
     dx, dy, dz = bx - ax, by - ay, bz - az
     for i in range(solids.shape[0]):
         t0, t1 = 1e-6, 1 - 1e-6

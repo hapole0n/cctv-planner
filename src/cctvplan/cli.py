@@ -97,6 +97,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             from .masks import masks, paint
             from .render import camera_picture
 
+            if not cameras:
+                p.error("the plan has no cameras, write down the places that cctvplan search finds")
             if not 1 <= a.camera <= len(cameras):
                 p.error(f"the plan has cameras 1 to {len(cameras)}")
             c = cameras[a.camera - 1]

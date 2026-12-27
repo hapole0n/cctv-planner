@@ -4,6 +4,8 @@ import re
 
 import pytest
 
+from cctvplan.cli import main
+
 from .conftest import ROOT
 
 R = json.loads((ROOT / "results.json").read_text(encoding="utf-8"))
@@ -55,3 +57,15 @@ def test_pages_have_the_same_pictures_and_sections():
     assert pictures == re.findall(r"docs/assets/[\w.]+", b)
     assert all((ROOT / p).exists() for p in pictures)
     assert a.count("\n## ") == b.count("\n## ")
+
+
+@pytest.mark.parametrize("page", ["README.md", "README.pl.md"])
+def test_example_on_the_page_is_a_plan(page, tmp_path, capsys):
+    text = (ROOT / page).read_text(encoding="utf-8")
+    f = tmp_path / "room.yaml"
+    f.write_text(re.search(r"```yaml\n(.*?)```", text, re.S).group(1), encoding="utf-8")
+    assert main(["search", str(f), "-n", "1"]) == 0
+    assert "blind" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        main(["view", str(f)])
+    assert "no cameras" in capsys.readouterr().err

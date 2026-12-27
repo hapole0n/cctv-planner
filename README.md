@@ -135,6 +135,7 @@ The first run of a command takes longer, because numba compiles the calculation 
 
 ```yaml
 size: [18, 11]
+height: 3.0
 boxes:
   - {at: [4.0, 5.0, 11.0, 5.7], height: 2.1, kind: shelf}
 private: [[15.6, 0.0, 18.0, 1.3]]
@@ -143,7 +144,7 @@ zones:
 camera: {focal: 2.8, sensor: [5.37, 3.02], pixels: [1920, 1080], height: 2.7}
 ```
 
-`python tools/results.py` writes all numbers of this page to [results.json](results.json). Films in full size are in the [release](https://github.com/hapole0n/cctv-planner/releases/latest).
+This is enough for a first plan: `cctvplan search room.yaml -n 3`. `python tools/results.py` writes all numbers of this page to [results.json](results.json). Films in full size are in the [release](https://github.com/hapole0n/cctv-planner/releases/latest).
 
 | Folder | What |
 |---|---|
@@ -151,7 +152,7 @@ camera: {focal: 2.8, sensor: [5.37, 3.02], pixels: [1920, 1080], height: 2.7}
 | `plans/` | the shop |
 | `data/` | alarms and settings from class, bit rates of the drawn films |
 | `tools/` | films, charts, photos, bit rates |
-| `tests/` | 59 tests: cases calculated on paper, two methods against each other, the alarms from class |
+| `tests/` | 61 tests: cases calculated on paper, two methods against each other, the alarms from class |
 | `coursework/` | parts of our two reports |
 
 ## Limitations
@@ -171,4 +172,4 @@ Laboratories 1 and 2 of Systemy zarządzania budynkiem (building management syst
 
 The files in `coursework/` were put into git in December 2026, each commit carries the date of its file. Everything else carries the day on which it was written. The parts of the reports that show the network of the laboratory are left out.
 
-Code: [MIT](LICENSE), without the texts and photos of the group in `coursework/` and on `lab.jpg` and `zone.jpg`. Fonts in `tools/style/fonts`: SIL Open Font License. BCS is a brand of its owner, this project has no connection with it. Contact: mail@kropyva.com
+Code: [MIT](LICENSE), without the texts and photos of the group in `coursework/` and on `lab.jpg`, `lists.jpg` and `zone.jpg`. Fonts in `tools/style/fonts`: SIL Open Font License. BCS is a brand of its owner, this project has no connection with it. Contact: mail@kropyva.com

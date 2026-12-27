@@ -37,7 +37,7 @@ Ta kamera ma 1920 x 1080 pikseli, przetwornik szerokości 5,37 mm i obiektyw 2,8
 
 ![Trzy kamery przesuwają się jedna po drugiej, dochodzi czwarta, a słupki z martwym polem maleją z 24,5 do 5,1 metra kwadratowego](docs/assets/search.webp)
 
-Program próbuje kamer na ścianach: co pół metra, w dziewięciu kierunkach i z trzema pochyleniami. Te, z których widać przymierzalnię, odpadają od razu i zostaje 1998. Potem program przestawia po jednej kamerze, zawsze tę, która najwięcej poprawi, aż żadna pojedyncza zmiana już nie pomaga.
+Program sprawdza kamery na ścianach: co pół metra, w dziewięciu kierunkach i z trzema pochyleniami. Te, z których widać przymierzalnię, odpadają od razu i zostaje 1998. Potem program przestawia po jednej kamerze, zawsze tę, która najwięcej poprawi, aż żadna pojedyncza zmiana już nie pomaga.
 
 Punkt podłogi liczy się w całości, kiedy obraz wystarcza do tego, co jest tam potrzebne: 250 pikseli na metr przy wejściu, 125 przy kasie i 62,5 w pozostałych miejscach. Liczy się w połowie, kiedy twarz widać, ale pikseli jest za mało. Wejście i kasa mają cztery razy większą wagę niż reszta.
 
@@ -74,7 +74,7 @@ flowchart LR
 
 W laboratorium 2 rejestrator miał folder 10 GB (sprawozdanie, strona 8). **Nikt nie zapisał przepływności, więc brakuje pomiaru naszej kamery, z którym można by porównać obliczenia.** Bez niego można powiedzieć tyle:
 
-- Obliczone: przy 4 Mbit/s jedna kamera zapełnia 10 GB w 5,3 godziny, jeśli 5 % ma zostać wolne. Cztery takie kamery potrzebują 5184 GB na 30 dni, a do rejestratora płynie 16 Mbit/s.
+- Obliczone: przy 4 Mbit/s jedna kamera zapełnia 10 GB w 5,3 godziny, jeśli 5 % ma zostać wolne. Cztery takie kamery potrzebują 5184 GB na 30 dni, a rejestrator odbiera 16 Mbit/s.
 - Zmierzone 27 grudnia na narysowanych filmach, 1920 x 1080 i 15 klatek na sekundę, x264 ze stałą jakością: 0,8 Mbit/s dla pustego sklepu przy zapalonych lampach i 0,9 z człowiekiem, a w ciemności 3,8 i 4,1. Przy świetle człowiek dodaje 14 %. Z szumem ciemnego obrazu nagranie zajmuje od 4,6 do 4,9 razy więcej miejsca.
 
 Dysk dobrany do przepływności w dzień wystarczy więc po ciemku tylko na około jedną piątą tego czasu.
@@ -135,6 +135,7 @@ Pierwsze uruchomienie trwa dłużej, bo numba kompiluje wtedy obliczenia. W Wind
 
 ```yaml
 size: [18, 11]
+height: 3.0
 boxes:
   - {at: [4.0, 5.0, 11.0, 5.7], height: 2.1, kind: shelf}
 private: [[15.6, 0.0, 18.0, 1.3]]
@@ -143,7 +144,7 @@ zones:
 camera: {focal: 2.8, sensor: [5.37, 3.02], pixels: [1920, 1080], height: 2.7}
 ```
 
-`python tools/results.py` zapisuje wszystkie liczby z tej strony w [results.json](results.json). Filmy w pełnym rozmiarze są w [wydaniu](https://github.com/hapole0n/cctv-planner/releases/latest).
+Tyle wystarczy na pierwszy plan: `cctvplan search room.yaml -n 3`. `python tools/results.py` zapisuje wszystkie liczby z tej strony w [results.json](results.json). Filmy w pełnym rozmiarze są w [wydaniu](https://github.com/hapole0n/cctv-planner/releases/latest).
 
 | Folder | Co |
 |---|---|
@@ -151,12 +152,12 @@ camera: {focal: 2.8, sensor: [5.37, 3.02], pixels: [1920, 1080], height: 2.7}
 | `plans/` | sklep |
 | `data/` | alarmy i ustawienia z zajęć, przepływność narysowanych filmów |
 | `tools/` | filmy, wykresy, zdjęcia, pomiar przepływności |
-| `tests/` | testy (59): przypadki policzone na kartce, dwie metody porównane ze sobą, alarmy z zajęć |
+| `tests/` | testy (61): przypadki policzone na kartce, dwie metody porównane ze sobą, alarmy z zajęć |
 | `coursework/` | części naszych dwóch sprawozdań |
 
 ## Ograniczenia
 
-- Żaden prawdziwy sklep nie był tak planowany i żadne prawdziwe zdjęcie nie było porównane z obliczonym.
+- Program nie posłużył jeszcze do zaplanowania prawdziwego sklepu, a obliczone obrazy nie były porównane z prawdziwymi.
 - Obiektyw jest uproszczony i nie ma zniekształceń. Szerokie obiektywy wyginają obraz, więc przy jego brzegach prawdziwe liczby są inne.
 - Same piksele nie wystarczą. Liczą się też światło, ostrość, ruch, kompresja i to, w którą stronę zwrócona jest głowa. IDENTIFIED na filmie oznacza tylko 250 pikseli na metr.
 - Przetwornik i obiektyw mają typowe wartości i nie opisują kamery z zajęć. Jej modelu nie zapisaliśmy.
@@ -171,4 +172,4 @@ Laboratoria 1 i 2 z przedmiotu Systemy zarządzania budynkiem, studia magistersk
 
 Pliki w `coursework/` trafiły do repozytorium w grudniu 2026, a każdy commit ma datę swojego pliku. Wszystko inne ma datę dnia, w którym powstało. Brakuje tych części sprawozdań, w których widać sieć laboratorium.
 
-Kod: [MIT](LICENSE), z wyjątkiem tekstów i zdjęć grupy w `coursework/` oraz na `lab.jpg` i `zone.jpg`. Czcionki w `tools/style/fonts`: SIL Open Font License. BCS jest marką swojego właściciela, projekt nie ma z nim związku. Kontakt: mail@kropyva.com
+Kod: [MIT](LICENSE), z wyjątkiem tekstów i zdjęć grupy w `coursework/` oraz na `lab.jpg`, `lists.jpg` i `zone.jpg`. Czcionki w `tools/style/fonts`: SIL Open Font License. BCS jest marką swojego właściciela, projekt nie ma z nim związku. Kontakt: mail@kropyva.com

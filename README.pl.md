@@ -18,7 +18,7 @@ Sklep na tej stronie jest wymyślony i ma 18 x 11 m. **Kamery w trzech wolnych r
 
 ![Dwa zdjęcia z laboratorium. Po lewej biała kamera, a monitor, dwie osoby za szybą i wydrukowana instrukcja są zasłonięte niebieskimi maskami. Po prawej kamera, router i zielone przewody](docs/assets/lab.jpg)
 
-Kamera na zdjęciach jest prawdziwa. W listopadzie 2026 nasza grupa podłączyła ją na zajęciach, ustawiła alarmy i nagrywała obraz rejestratorem programowym. Czasy dwunastu alarmów i ustawienia z zajęć są w folderze [data](data/README.md) i korzystają z nich testy. Niebieskie pola to maski prywatności, narysowane tym programem.
+Kamera na zdjęciach jest prawdziwa. W listopadzie 2026 nasza grupa podłączyła ją na zajęciach, ustawiła alarmy i nagrywała obraz rejestratorem programowym. Czasy dwunastu alarmów i ustawienia z zajęć są w folderze [data](data/README.md) i korzystają z nich testy. Niebieskie pola to maski prywatności, narysowane tym programem, a drobny druk na kartkach jest zamalowany.
 
 ## Ile pikseli potrzebuje twarz
 
@@ -31,7 +31,7 @@ Kamera na zdjęciach jest prawdziwa. W listopadzie 2026 nasza grupa podłączył
 | rozpoznanie | 125 | 8,0 m | RECOGNISED, rozpoznany |
 | identyfikacja | 250 | 4,0 m | IDENTIFIED, zidentyfikowany |
 
-Ta kamera ma 1920 x 1080 pikseli, przetwornik szerokości 5,37 mm i obiektyw 2,8 mm. Z obiektywem 6 mm identyfikuje do 8,6 m, ale jej obraz obejmuje wtedy tylko 48 stopni zamiast 88. Klasy podaję według normy EN 62676-4, z pamięci. Nie miałem przed sobą dokumentu, więc przed zamówieniem kamer trzeba je porównać z obowiązującym wydaniem.
+Ta kamera ma 1920 x 1080 pikseli, przetwornik szerokości 5,37 mm i obiektyw 2,8 mm. Z obiektywem 6 mm identyfikuje do 8,6 m, ale jej obraz obejmuje wtedy tylko 48 stopni zamiast 88. Klasy pochodzą z normy EN 62676-4 i są podane z pamięci, więc przed zamówieniem kamer trzeba je porównać z obowiązującym wydaniem.
 
 ## Wyszukiwanie
 
@@ -72,7 +72,7 @@ flowchart LR
 
 ![Gigabajty na dobę z jednej kamery: 8,4 i 9,6 przy zapalonym świetle, 41,0 i 44,2 w ciemności](docs/assets/disk.png)
 
-W laboratorium 2 rejestrator miał folder 10 GB (sprawozdanie, strona 8). **Nikt nie zapisał przepływności, więc nie mogę porównać obliczeń z pomiarem naszej kamery.** Bez niej można powiedzieć tyle:
+W laboratorium 2 rejestrator miał folder 10 GB (sprawozdanie, strona 8). **Nikt nie zapisał przepływności, więc brakuje pomiaru naszej kamery, z którym można by porównać obliczenia.** Bez niego można powiedzieć tyle:
 
 - Obliczone: przy 4 Mbit/s jedna kamera zapełnia 10 GB w 5,3 godziny, jeśli 5 % ma zostać wolne. Cztery takie kamery potrzebują 5184 GB na 30 dni, a do rejestratora płynie 16 Mbit/s.
 - Zmierzone 27 grudnia na narysowanych filmach, 1920 x 1080 i 15 klatek na sekundę, x264 ze stałą jakością: 0,8 Mbit/s dla pustego sklepu przy zapalonych lampach i 0,9 z człowiekiem, a w ciemności 3,8 i 4,1. Przy świetle człowiek dodaje 14 %. Z szumem ciemnego obrazu nagranie zajmuje od 4,6 do 4,9 razy więcej miejsca.
@@ -85,11 +85,11 @@ Dysk dobrany do przepływności w dzień wystarczy więc po ciemku tylko na oko�
 
 ![Dwie osie czasu z pięcioma i siedmioma alarmami. Z zapasem 30 sekund przed i po każda z nich staje się jednym filmem](docs/assets/timeline.png)
 
-Zmierzone (laboratorium 1, sprawozdanie, strona 7): pięć alarmów w ciągu 102 s i siedem w ciągu 109 s. Ustawienie 5 s nie pozwala kamerze od razu powtórzyć alarmu, a najkrótszy odstęp na obu listach wynosi 6 s. Obliczone z tych czasów: przy 30 s przed alarmem i 30 s po nim, jak w rejestratorze z laboratorium 2, kawałki nagrania zachodzą na siebie. Powstaje z nich jeden film o długości 162 s i jeden o długości 169 s zamiast 300 i 420 s w osobnych kawałkach.
+Zmierzone (laboratorium 1, sprawozdanie, strony 7 i 8): pięć alarmów w ciągu 102 s i siedem w ciągu 109 s. Ustawienie 5 s nie pozwala kamerze od razu powtórzyć alarmu, a najkrótszy odstęp na obu listach wynosi 6 s. Obliczone z tych czasów: przy 30 s przed alarmem i 30 s po nim, jak w rejestratorze z laboratorium 2, kawałki nagrania zachodzą na siebie. Powstaje z nich jeden film o długości 162 s i jeden o długości 169 s zamiast 300 i 420 s w osobnych kawałkach.
 
 ![Obraz z kamery w narysowanym sklepie, zielona linia i żółta strefa przy kasie, człowiek przechodzi przez linię, a lista alarmów rośnie](docs/assets/alarms.webp)
 
-Na zajęciach używaliśmy trzech funkcji kamery: ruchu w strefie, linii, którą ktoś przekracza, i strefy, do której ktoś wchodzi. Małe wersje wszystkich trzech są w pliku [analytics.py](src/cctvplan/analytics.py), tutaj obserwują narysowanego człowieka. Przy ciągłym ruchu ta wersja zgłasza alarm co 5 s. Prawdziwa kamera zgłaszała go średnio co 26 s na jednej liście i co 18 s na drugiej. Nie zanotowaliśmy, kiedy staliśmy bez ruchu, więc nie wiem, skąd bierze się ta różnica.
+Na zajęciach używaliśmy trzech funkcji kamery: ruchu w strefie, linii, którą ktoś przekracza, i strefy, do której ktoś wchodzi. Małe wersje wszystkich trzech są w pliku [analytics.py](src/cctvplan/analytics.py), tutaj obserwują narysowanego człowieka. Mają własne skale, na filmie czułość wynosi 70, a próg 6. Przy ciągłym ruchu ta wersja zgłasza alarm co 5 s. Prawdziwa kamera zgłaszała go średnio co 26 s na jednej liście i co 18 s na drugiej. Nie zanotowaliśmy, kiedy staliśmy bez ruchu, więc przyczyna tej różnicy pozostaje nieznana.
 
 ![Okno prawdziwej kamery: czerwona strefa detekcji ruchu, czułość 25, próg 47, wykres z czerwonymi słupkami powyżej progu](docs/assets/zone.jpg)
 
@@ -101,13 +101,13 @@ Na zajęciach używaliśmy trzech funkcji kamery: ruchu w strefie, linii, któr�
 - Jeśli kamera musi zostać tam, gdzie jest, `cctvplan view` zamalowuje pomieszczenie jednym kolorem, od podłogi do 2,1 m. Rozmycie da się częściowo cofnąć obliczeniami, a zamalowanego pola nie.
 - Maska zasłania kawałek obrazu i każdego, kto przed nim stoi. Po prawej zniknął też człowiek, chociaż stoi przed przymierzalnią. Lepiej przenieść kamerę, niż nakładać maskę.
 - Kamera na zajęciach pokazywała rok 2000, bo nikt nie ustawił jej zegara. Nagranie ze złym czasem niewiele dowodzi.
-- W Polsce Kodeks pracy (art. 22²) z nielicznymi wyjątkami nie pozwala na kamery w toaletach, szatniach i stołówkach, a pracodawca może przechowywać nagrania najwyżej 3 miesiące. Piszę to z pamięci, więc przed montażem trzeba sprawdzić przepisy.
+- W Polsce Kodeks pracy (art. 22²) z nielicznymi wyjątkami nie pozwala na kamery w toaletach, szatniach i stołówkach, a pracodawca może przechowywać nagrania najwyżej 3 miesiące. To też jest podane z pamięci, więc przed montażem trzeba sprawdzić przepisy.
 
 ## Co poszło nie tak i co zmieniłem
 
 | Co | Jak wyszło na jaw | Teraz |
 |---|---|---|
-| Na zajęciach nikt nie zapisał przepływności i rozdzielczości | Obliczeń dysku nie było z czym porównać | Przepływność narysowanych filmów, z wyraźnym podpisem. Następnym razem zacznę od spisania strony z ustawieniami wideo |
+| Na zajęciach nikt nie zapisał przepływności i rozdzielczości | Obliczeń dysku nie było z czym porównać | Przepływność narysowanych filmów, z wyraźnym podpisem. Do porównania potrzebne jest jedno zdjęcie ustawień wideo kamery |
 | Pierwsze wyszukiwanie mogło zostawić kamerę 2 z pierwszego ustawienia | Wynik nadal pokazywał 4,5 m² przymierzalni | Kamera, z której widać miejsce prywatne, nie dostaje punktów, więc musi się przesunąć |
 | Przymierzalnie były sprawdzane tylko co 0,3 m | Przy pięciu i sześciu kamerach nadal było widać od 0,1 do 0,2 m² | Co 0,1 m |
 | Górna granica wyniku dla dowolnego ustawienia | Od dwóch kamer wzwyż zawsze wychodziło 100 %, poprawnie i bez pożytku | Usunięta, zamiast niej sprawdzane są wszystkie pary |
@@ -151,7 +151,7 @@ camera: {focal: 2.8, sensor: [5.37, 3.02], pixels: [1920, 1080], height: 2.7}
 | `plans/` | sklep |
 | `data/` | alarmy i ustawienia z zajęć, przepływność narysowanych filmów |
 | `tools/` | filmy, wykresy, zdjęcia, pomiar przepływności |
-| `tests/` | testy (57): przypadki policzone na kartce, dwie metody porównane ze sobą, alarmy z zajęć |
+| `tests/` | testy (59): przypadki policzone na kartce, dwie metody porównane ze sobą, alarmy z zajęć |
 | `coursework/` | części naszych dwóch sprawozdań |
 
 ## Ograniczenia
@@ -161,13 +161,13 @@ camera: {focal: 2.8, sensor: [5.37, 3.02], pixels: [1920, 1080], height: 2.7}
 - Same piksele nie wystarczą. Liczą się też światło, ostrość, ruch, kompresja i to, w którą stronę zwrócona jest głowa. IDENTIFIED na filmie oznacza tylko 250 pikseli na metr.
 - Przetwornik i obiektyw mają typowe wartości i nie opisują kamery z zajęć. Jej modelu nie zapisaliśmy.
 - Pomieszczenie składa się z pudeł. Brakuje szkła, okrągłych słupów i ludzi, którzy zasłaniają się nawzajem.
-- Przymierzalnie są sprawdzane na wysokości 1,0 i 1,6 m, co 10 cm. Może zostać pasek do 0,07 m².
+- Podczas wyszukiwania przymierzalnie są sprawdzane na wysokości 1,0 i 1,6 m, co 10 cm. Przy ponownym sprawdzeniu co 1 cm miejsca dla jednej do czterech kamer nie pokazują z nich nic, a miejsca dla pięciu i sześciu 0,04 m².
 
 Pomysły na później: strona, na której kamery przesuwa się myszą, prawdziwa przepływność kamery, dowód dla trzech kamer, obiektywy typu rybie oko.
 
 ## O projekcie
 
-Laboratoria 1 i 2 z przedmiotu Systemy zarządzania budynkiem, studia magisterskie na Politechnice Lubelskiej, 16 i 23 listopada 2026. Sprawozdania są pracą naszej grupy: Kropyva, Lipsha, Paukov, Honchar, Borchuk (laboratorium 1), Fedorchuk. Program jest z grudnia 2026.
+Laboratoria 1 i 2 z przedmiotu Systemy zarządzania budynkiem, studia magisterskie na Politechnice Lubelskiej, listopad 2026. Sprawozdania są pracą naszej grupy: Kropyva, Lipsha, Paukov, Honchar, Borchuk (laboratorium 1), Fedorchuk. Program jest z grudnia 2026.
 
 Pliki w `coursework/` trafiły do repozytorium w grudniu 2026, a każdy commit ma datę swojego pliku. Wszystko inne ma datę dnia, w którym powstało. Brakuje tych części sprawozdań, w których widać sieć laboratorium.
 

@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 
 from .camera import Camera
 from .plan import Plan
+from .vision import area
 
 NEAR = 0.05
 
@@ -75,7 +76,7 @@ def paint(picture: Image.Image, polygons: Sequence[Sequence[tuple[float, float]]
     d = ImageDraw.Draw(out)
     for p in polygons:
         d.polygon([tuple(v) for v in p], fill=colour)
-        if label:
-            c = np.mean(np.array(p), 0)
-            d.text(tuple(c), label, fill=(255, 255, 255), anchor="mm", font_size=max(12, picture.width // 60))
+    if label and polygons:
+        x, y = np.array(max(polygons, key=area)).T
+        d.text(((x.min() + x.max()) / 2, (y.min() + y.max()) / 2), label, fill=(255, 255, 255), anchor="mm", font_size=max(12, picture.width // 60))
     return out

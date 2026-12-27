@@ -407,8 +407,8 @@ def person(x: float, y: float, yaw: float, phase: float = 0.0, gaze: float | Non
     cap((-.028, 0, 1.615), (-.018, 0, 1.690), .104, HAIR, True)
     cap((.030, .035, 1.735), (.030, -.035, 1.735), .045, HAIR, True)
     for side in (1, -1):
-        cap((.104, .037 * side, 1.642), (.104, .037 * side, 1.642), .019, (.97, .97, .97), True)
-        cap((.119, .037 * side, 1.642), (.119, .037 * side, 1.642), .0085, (.06, .05, .05), True)
+        cap((.094, .037 * side, 1.642), (.094, .037 * side, 1.642), .019, (.97, .97, .97), True)
+        cap((.107, .037 * side, 1.642), (.107, .037 * side, 1.642), .0085, (.06, .05, .05), True)
         cap((.112, .055 * side, 1.680), (.118, .022 * side, 1.677), .007, HAIR, True)
         cap((0, .100 * side, 1.625), (0, .100 * side, 1.645), .018, SKIN, True)
     cap((.112, 0, 1.635), (.124, 0, 1.610), .013, (.86, .58, .46), True)
@@ -441,23 +441,41 @@ def _show(linear: np.ndarray, gamma: float) -> np.ndarray:
     return (np.clip(linear, 0, 1) ** gamma * 255 + .5).astype(np.uint8)
 
 
-def night(plan: Plan, cameras: Sequence[Camera], figures=(), width: int = 1280, height: int = 720, view: np.ndarray | None = None, aa: int = 2, marks: Sequence[int] = (), cut: float = 1.2, show: Sequence[Camera] | None = None) -> np.ndarray:
-    """The shop from above. The light is the best class of all cameras for a face above that place on the floor.
-
-    marks: class 0 to 5 for every figure, it is lit in this colour as a whole.
-    """
-    view = overview(plan, width / height) if view is None else view
-    caps, groups = _groups(figures)
-    boxes, solids, size = furniture(plan, cut, cameras if show is None else show), plan.solids(), np.array([*plan.size, plan.height])
-    private = np.array(plan.private, float).reshape(-1, 4)
-    m = np.concatenate([np.full(len(f), marks[i] if i < len(marks) else -1.0) for i, f in enumerate(figures)] or [np.zeros(0)])
-    im = _trace(view, width, height, (0, 0, width, height), aa, boxes, caps, groups, solids, rows(cameras), np.zeros((0, 3)), True, plan.face, size, private, m)
-    q = 4
-    fog = _haze(view, width // q, height // q, boxes, caps, groups, solids, rows(cameras), size)
+def haze(plan: Plan, cameras: Sequence[Camera], width: int, height: int, view: np.ndarray, cut: float = 1.2) -> np.ndarray:
+    """The light in the air above the floor, calculated for every fourth pixel and enlarged. Figures are left out."""
     from PIL import Image
 
-    big = [np.asarray(Image.fromarray(fog[..., k].astype(np.float32)).resize((width, height), Image.BICUBIC)) for k in range(3)]
-    return _show(im + np.stack(big, -1), .74)
+    caps, groups = _groups([])
+    q = 4
+    fog = _haze(view, width // q, height // q, furniture(plan, cut, cameras), caps, groups, plan.solids(), rows(cameras), np.array([*plan.size, plan.height]))
+    return np.stack([np.asarray(Image.fromarray(fog[..., k].astype(np.float32)).resize((width, height), Image.BICUBIC)) for k in range(3)], -1)
+
+
+def night(plan: Plan, cameras: Sequence[Camera], figures=(), width: int = 1280, height: int = 720, view: np.ndarray | None = None, aa: int = 2, marks: Sequence[int] = (),
+          cut: float = 1.2, window: tuple[int, int, int, int] | None = None, fog: np.ndarray | None = None) -> np.ndarray:
+    """The shop from above. The light is the best class of all cameras for a face above that place on the floor.
+
+    marks: class 0 to 5 for every figure, it is lit in this colour as a whole. window: x, y, width, height of a part
+    of the picture, so that a film calculates only what moves. fog: result of haze() for the same cameras.
+    """
+    view = overview(plan, width / height) if view is None else view
+    fog = haze(plan, cameras, width, height, view, cut) if fog is None else fog
+    x, y, w, h = window or (0, 0, width, height)
+    caps, groups = _groups(figures)
+    size, private = np.array([*plan.size, plan.height]), np.array(plan.private, float).reshape(-1, 4)
+    m = np.concatenate([np.full(len(f), marks[i] if i < len(marks) else -1.0) for i, f in enumerate(figures)] or [np.zeros(0)])
+    im = _trace(view, width, height, (x, y, w, h), aa, furniture(plan, cut, cameras), caps, groups, plan.solids(), rows(cameras), np.zeros((0, 3)), True, plan.face, size, private, m)
+    return _show(im + fog[y:y + h, x:x + w], .74)
+
+
+def frame_of(spot, x: float, y: float, width: int, height: int, r: float = .85, top: float = 1.95) -> tuple[int, int, int, int] | None:
+    """Part of the picture that a person at x, y can touch, as x, y, width, height. spot: gives the pixel of a point or None."""
+    p = [spot((x + a, y + b, z)) for a in (-r, r) for b in (-r, r) for z in (0, top)]
+    if any(q is None for q in p):
+        return 0, 0, width, height
+    x0, x1 = max(0, int(min(q[0] for q in p))), min(width, int(max(q[0] for q in p)) + 1)
+    y0, y1 = max(0, int(min(q[1] for q in p))), min(height, int(max(q[1] for q in p)) + 1)
+    return (x0, y0, x1 - x0, y1 - y0) if x1 > x0 and y1 > y0 else None
 
 
 def overview(plan: Plan, aspect: float) -> np.ndarray:

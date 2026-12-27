@@ -48,10 +48,10 @@ def svg(plan: Plan, cameras: Sequence[Camera], step: float = 0.1, scale: float =
         out.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r=".3" fill="#fff"/><text x="{x:.2f}" y="{y + .13:.2f}" font-size=".38" font-weight="bold" text-anchor="middle">{i}</text>')
     x = 0.0
     for name, limit in CLASSES[1:]:
-        out.append(f'<rect x="{x:.2f}" y="{d + .45}" width=".35" height=".35" fill="{COLOURS[name]}"/><text x="{x + .45:.2f}" y="{d + .75}" font-size=".34" fill="#fff">{name}, {limit:g} px/m</text>')
-        x += 3.35
+        out.append(f'<rect x="{x:.2f}" y="{d + .45}" width=".35" height=".35" fill="{COLOURS[name]}"/><text x="{x + .45:.2f}" y="{d + .74}" font-size=".3" fill="#fff">{name}, {limit:g} px/m</text>')
+        x += 3.75
     s = summary(plan, cameras, step)
-    out.append(f'<text x="{w}" y="{d + .75}" font-size=".34" fill="#fff" text-anchor="end">blind: {s["blind_m2"]:.1f} m2</text></svg>')
+    out.append(f'<text x="{w}" y="{d + .74}" font-size=".3" fill="#fff" text-anchor="end">blind: {s["blind_m2"]:.1f} m2</text></svg>')
     return "\n".join(out)
 
 

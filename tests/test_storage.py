@@ -56,3 +56,17 @@ def test_network():
     v = load(4, 4, viewers=1, link=100)
     assert v == {"in_mbit": 16, "out_mbit": 16, "link_share": .16}
     assert load(4, 4, viewers=2, view_mbit=.5)["out_mbit"] == 4
+
+
+def test_defaults_of_the_program_are_the_settings_from_class():
+    import inspect
+
+    from cctvplan.analytics import Motion
+
+    with open(DATA / "lab_settings.csv", encoding="utf-8") as f:
+        v = {r["setting"]: float(r["value"]) for r in csv.DictReader(f)}
+    piece = inspect.signature(recorded).parameters
+    assert (piece["before"].default, piece["after"].default) == (v["before the alarm"], v["after the alarm"])
+    assert inspect.signature(hours_on).parameters["reserve"].default == v["capacity threshold"] / 100
+    m = Motion((0, 0, 1, 1))
+    assert (m.sensitivity, m.threshold, m.quiet) == (v["sensitivity"], v["threshold"], v["remove jitter (quiet time between alarms)"])

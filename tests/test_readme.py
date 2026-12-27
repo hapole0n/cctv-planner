@@ -32,6 +32,11 @@ def test_numbers(page):
     assert not missing
 
 
+def test_fitting_rooms_on_a_grid_of_1_cm():
+    assert [v["private_seen_1cm_m2"] for v in R["best"][:4]] == [0, 0, 0, 0]
+    assert [f"{v['private_seen_1cm_m2']:.2f}" for v in R["best"][4:]] == ["0.04", "0.04"]
+
+
 def test_nobody_is_lost_with_four_cameras():
     assert R["best"][3]["walk"]["unseen_m"] == 0
 

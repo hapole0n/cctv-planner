@@ -20,7 +20,7 @@ from cctvplan.drawing import save  # noqa: E402
 from cctvplan.plan import Plan  # noqa: E402
 from cctvplan.search import Table, improve, places  # noqa: E402
 from cctvplan.storage import gigabytes, hours_on, load, recorded, seconds  # noqa: E402
-from cctvplan.vision import on_the_way, summary  # noqa: E402
+from cctvplan.vision import on_the_way, private_seen, summary  # noqa: E402
 
 ASSETS = ROOT / "docs/assets"
 
@@ -99,7 +99,7 @@ def main():
     for n in range(1, 7):
         s = free.search(n)
         c = sorted((free.cameras[i] for i in s), key=lambda v: (v.x, v.y))
-        out["best"].append({"cameras": n, "score": round(free.score(s), 4), "places": layout(c), **summary(plan, c), "walk": on_the_way(plan, c)})
+        out["best"].append({"cameras": n, "score": round(free.score(s), 4), "places": layout(c), **summary(plan, c), "private_seen_1cm_m2": round(private_seen(plan, c, .01), 3), "walk": on_the_way(plan, c)})
         if n in (3, 4):
             save(plan, c, ROOT / f"docs/plans/shop-{n}-cameras.svg")
     save(plan, plan.cameras, ROOT / "docs/plans/shop-first-guess.svg")

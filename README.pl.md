@@ -37,7 +37,7 @@ Ta kamera ma 1920 x 1080 pikseli, przetwornik szerokości 5,37 mm i obiektyw 2,8
 
 ![Trzy kamery przesuwają się jedna po drugiej, dochodzi czwarta, a słupki z martwym polem maleją z 24,5 do 5,1 metra kwadratowego](docs/assets/search.webp)
 
-Na ścianach jest 1998 możliwych kamer: co pół metra, w dziewięciu kierunkach i z trzema pochyleniami. Miejsca, z których widać przymierzalnię, odpadają jeszcze przed wyszukiwaniem. Potem program przestawia po jednej kamerze, zawsze tę, która najwięcej poprawi, aż żadna pojedyncza zmiana już nie pomaga.
+Program próbuje kamer na ścianach: co pół metra, w dziewięciu kierunkach i z trzema pochyleniami. Te, z których widać przymierzalnię, odpadają od razu i zostaje 1998. Potem program przestawia po jednej kamerze, zawsze tę, która najwięcej poprawi, aż żadna pojedyncza zmiana już nie pomaga.
 
 Punkt podłogi liczy się w całości, kiedy obraz wystarcza do tego, co jest tam potrzebne: 250 pikseli na metr przy wejściu, 125 przy kasie i 62,5 w pozostałych miejscach. Liczy się w połowie, kiedy twarz widać, ale pikseli jest za mało. Wejście i kasa mają cztery razy większą wagę niż reszta.
 
@@ -131,7 +131,7 @@ cctvplan mask photo.jpg clean.jpg --box .1 .2 .3 .5  # zasłania część zdjęc
 pytest
 ```
 
-W Windows środowisko włącza `.venv\Scripts\activate`. Dla własnego pomieszczenia wystarczy skopiować [plans/shop.yaml](plans/shop.yaml) i zmienić to, co w nim jest. Dane kamery są w jej karcie katalogowej.
+Pierwsze uruchomienie trwa dłużej, bo numba kompiluje wtedy obliczenia. W Windows środowisko włącza `.venv\Scripts\activate`. Dla własnego pomieszczenia wystarczy skopiować [plans/shop.yaml](plans/shop.yaml) i zmienić to, co w nim jest. Dane kamery są w jej karcie katalogowej.
 
 ```yaml
 size: [18, 11]

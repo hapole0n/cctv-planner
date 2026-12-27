@@ -37,7 +37,7 @@ The camera in the photos is real. In November 2026 our group connected it, set u
 
 ![The three cameras move one after another, a fourth is added, the bar chart of the blind area falls from 24.5 to 5.1 square metres](docs/assets/search.webp)
 
-There are 1998 possible cameras on the walls: every half metre, in nine directions and with three tilts. Places that see into a fitting room are left out before the search begins. Then the program moves one camera at a time, always the one that helps most, until no single move helps.
+The program tries cameras on the walls: every half metre, in nine directions and with three tilts. Those that see into a fitting room are left out at once, 1998 remain. Then it moves one camera at a time, always the one that helps most, until no single move helps.
 
 A spot counts fully when the picture is good enough for it: 250 pixels per metre at the entrance, 125 at the till, 62.5 everywhere else. It counts half when a face is seen, but with too few pixels. Entrance and till have four times the weight of the rest.
 
@@ -131,7 +131,7 @@ cctvplan mask photo.jpg clean.jpg --box .1 .2 .3 .5  # cover a part of a photo
 pytest
 ```
 
-On Windows activate with `.venv\Scripts\activate`. For your own room copy [plans/shop.yaml](plans/shop.yaml) and change what is in it. The numbers of the camera are in its data sheet.
+The first run of a command takes longer, because numba compiles the calculation then. On Windows activate with `.venv\Scripts\activate`. For your own room copy [plans/shop.yaml](plans/shop.yaml) and change what is in it. The numbers of the camera are in its data sheet.
 
 ```yaml
 size: [18, 11]

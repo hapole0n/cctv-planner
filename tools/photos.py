@@ -1,6 +1,7 @@
 """Cleans the photos of the laboratory and puts them into windows. The originals stay private.
 
 python tools/photos.py STATION.jpg CAMERA.jpg ZONE.jpg
+python tools/photos.py lists      only the alarm lists, their photos are in coursework/lab1
 Faces, the screen and the printed instruction are painted over with cctvplan.masks, small print on the stand is blurred.
 """
 from __future__ import annotations
@@ -67,7 +68,21 @@ def window(s, x, y, w, im, title, status):
     return h + 48
 
 
+def lists():
+    """The photos of both alarm lists, not changed, only cut."""
+    a, b = (read(ROOT / "coursework/lab1" / n) for n in ("r08b_alarm_5.jpg", "r09_alarm_7.jpg"))
+    b = b.crop((0, 0, b.width, round(b.height * .56)))
+    w = 806
+    s = Ostry(840, sum(round(w * v.height / v.width) + 48 for v in (a, b)) + 18)
+    y = 6
+    for im, title, text in ((a, "photo: the camera after five alarms", ["its clock was not set and shows the year 2000"]), (b, "photo: the camera after seven alarms", ["laboratory 1, 16 November 2026"])):
+        y += window(s, 12, y, w, im, title, text) + 6
+    Image.fromarray(s.gotowa()).save(ASSETS / "lists.jpg", quality=84)
+
+
 def main():
+    if sys.argv[1:] == ["lists"]:
+        return lists()
     a, b, c = station(sys.argv[1]), camera(sys.argv[2]), zone(sys.argv[3])
     s = Ostry(840, 410)
     window(s, 6, 6, 404, a, "laboratory 1", ["our camera, masks drawn by this program"])
@@ -77,6 +92,7 @@ def main():
     s = Ostry(582, h + 60, o.TEAL)
     window(s, 6, 6, 560, c, "the zone we set in the camera", ["sensitivity 25", "threshold 47", "red bars: above the threshold"])
     Image.fromarray(s.gotowa()).save(ASSETS / "zone.jpg", quality=86)
+    lists()
 
 
 if __name__ == "__main__":

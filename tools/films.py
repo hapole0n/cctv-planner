@@ -428,7 +428,7 @@ def banner():
         c = s.window(8, 8, 226, 236, "cctv-planner", "camera", status=["the light is what cameras see"])
         s.text(c.x + 10, c.y + 4, "Where to", "h1s", o.NAVY)
         s.text(c.x + 10, c.y + 36, "put cameras", "h1s", o.NAVY, 32)
-        s.lines(c.x + 11, c.y + 76, ["Draw the room, and the program", "finds places for the cameras,", "shows the blind corners and", "says how many days fit on", "the disk."], "ui", step=16)
+        s.lines(c.x + 11, c.y + 76, ["Describe the room, and the", "program finds places for the", "cameras, shows the blind", "corners and says how many", "days fit on the disk."], "ui", step=16)
         s.text(c.x + 11, c.y + 162, f"blind: {f['blind']:.1f} m2", "leadb", o.RED if f["part"] == 0 else (0, 110, 50))
         w = s.window(240, 8, 392, 236, "first guess, 3 cameras" if f["part"] == 0 else f"places found by the program, {f['count']} cameras", "scope")
         k = (2 * (w.w - 2)) / W

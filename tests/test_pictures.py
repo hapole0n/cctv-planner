@@ -78,3 +78,28 @@ def test_svg_and_command_line(shop, tmp_path, capsys):
     assert main(["mask", str(tmp_path / "a.png"), str(tmp_path / "b.png"), "--box", ".5", "0", "1", "1"]) == 0
     b = Image.open(tmp_path / "b.png")
     assert b.getpixel((150, 50)) == (0, 0, 128) and b.getpixel((50, 50)) == (255, 255, 255)
+
+
+def test_a_small_plan_without_extras(tmp_path, capsys):
+    """Only what a plan must have: size, height, camera. One box without a kind, one camera."""
+    f = tmp_path / "room.yaml"
+    f.write_text("size: [5, 4]\nheight: 2.8\nboxes: [{at: [2, 1, 3, 2], height: 0.8}]\n"
+                 "camera: {focal: 2.8, sensor: [5.37, 3.02], pixels: [1920, 1080], height: 2.5}\ncameras: [[0.05, 0.05, 45, 25]]\n")
+    assert main(["check", str(f)]) == 0
+    assert "floor 19.0 m2" in capsys.readouterr().out
+    assert main(["draw", str(f), "-n", "1", "-o", str(tmp_path / "room.svg")]) == 0
+    assert main(["view", str(f), "-o", str(tmp_path / "room.png")]) == 0
+    assert Image.open(tmp_path / "room.png").size == (960, 540)
+
+
+def test_wrong_plans_are_named(tmp_path):
+    from cctvplan.plan import Plan
+
+    head = "size: [5, 4]\nheight: 2.8\ncamera: {focal: 2.8, sensor: [5.37, 3.02], pixels: [1920, 1080], height: 2.5}\n"
+    f = tmp_path / "room.yaml"
+    f.write_text(head + "boxes: [{at: [3, 1, 2, 2], height: 0.8}]\n")
+    with pytest.raises(ValueError, match="lower left corner"):
+        Plan.load(f)
+    f.write_text(head + "zones: [{name: door, at: [0, 0, 1, 1], need: nice}]\n")
+    with pytest.raises(ValueError, match="need must be one of"):
+        Plan.load(f)

@@ -41,11 +41,12 @@ class Plan:
         for z in d.get("zones", []):
             if z["need"] not in NEED:
                 raise ValueError(f"zone {z['name']}: need must be one of {', '.join(NEED)}")
-        for b in d["boxes"]:
+        for b in d.setdefault("boxes", []):
             x0, y0, x1, y1 = b["at"]
             if x0 >= x1 or y0 >= y1:
                 raise ValueError(f"box {b['at']}: write the lower left corner first")
-        return cls(d["name"], tuple(d["size"]), d["height"], d.get("face", 1.6), d["boxes"], d.get("closed", []), d.get("private", []),
+            b.setdefault("kind", "box")
+        return cls(d.get("name", "room"), tuple(d["size"]), d["height"], d.get("face", 1.6), d["boxes"], d.get("closed", []), d.get("private", []),
                    d.get("default", "observe"), d.get("zones", []), lens, [lens.at(*v) for v in d.get("cameras", [])], d.get("door", []), d.get("walk", []))
 
     def solids(self) -> np.ndarray:

@@ -2,10 +2,11 @@
 name: small shop
 size: [18, 11]
 height: 3.0
-door: [[0, 1.0], [0, 2.6]]
+door: [[0, 1.0], [0, 2.6]]       # only for the pictures, in the left wall
 face: 1.6                       # height of a face: a place counts as seen when a face there is seen
 
-# Things that block the view: [x0, y0, x1, y1], height, kind
+# Things that block the view: [x0, y0, x1, y1] and height. kind is only for the pictures:
+# shelf, fridge, clothes, till, wall, partition or nothing
 boxes:
   - {at: [4.0, 10.3, 10.0, 11.0], height: 2.1, kind: fridge}
   - {at: [4.0, 7.6, 11.0, 8.3], height: 2.1, kind: shelf}

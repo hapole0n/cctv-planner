@@ -360,7 +360,7 @@ def furniture(plan: Plan, cut: float | None = None, cameras: Sequence[Camera] = 
             add(x0 - .05, y0 - .05, b["height"] - .06, x1 + .05, y1 + .05, b["height"], (.86, .84, .78))
             add(x0 + .15, y1 - .75, b["height"], x0 + .6, y1 - .3, b["height"] + .32, (.13, .14, .17))
         else:
-            add(x0, y0, 0, x1, y1, b["height"], (.72, .72, .70), {"shelf": SHELF, "fridge": FRIDGE, "clothes": CLOTHES}[k])
+            add(x0, y0, 0, x1, y1, b["height"], (.72, .72, .70), {"shelf": SHELF, "fridge": FRIDGE, "clothes": CLOTHES}.get(k, PLAIN))
     for c in cameras:
         r = .13
         add(c.x - r, c.y - r, c.z - r, c.x + r, c.y + r, c.z + r, (1, 1, 1), LIT)

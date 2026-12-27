@@ -107,6 +107,20 @@ def private_seen(plan: Plan, cameras: Sequence[Camera], step: float = 0.1) -> fl
     return total
 
 
+def on_the_way(plan: Plan, cameras: Sequence[Camera], step: float = 0.05) -> dict[str, float]:
+    """Metres of the walk of the plan, inside the room: all, those where no camera sees the face, and those of each class."""
+    points = []
+    for (x0, y0), (x1, y1) in zip(plan.walk, plan.walk[1:], strict=False):
+        n = max(1, round(math.dist((x0, y0), (x1, y1)) / step))
+        points += [(x0 + (x1 - x0) * (i + .5) / n, y0 + (y1 - y0) * (i + .5) / n, math.dist((x0, y0), (x1, y1)) / n) for i in range(n)]
+    x, y, d = np.array([p for p in points if 0 < p[0] < plan.size[0] and 0 < p[1] < plan.size[1]]).T
+    best = density(plan, cameras, x, y).max(0)
+    out = {"length_m": d.sum(), "unseen_m": d[best == 0].sum()}
+    for name, limit in CLASSES:
+        out[f"{name}_m"] = d[best >= limit].sum()
+    return {k: round(float(v), 2) for k, v in out.items()}
+
+
 def outline(plan: Plan, x: float, y: float, start: float | None = None, width: float = 360.0) -> list[tuple[float, float]]:
     """Exact outline of the free view on the plan for things that reach the ceiling height of the camera or more.
 

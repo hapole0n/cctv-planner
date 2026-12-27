@@ -20,7 +20,7 @@ from cctvplan.drawing import save  # noqa: E402
 from cctvplan.plan import Plan  # noqa: E402
 from cctvplan.search import Table, improve, places  # noqa: E402
 from cctvplan.storage import gigabytes, hours_on, load, recorded, seconds  # noqa: E402
-from cctvplan.vision import summary  # noqa: E402
+from cctvplan.vision import on_the_way, summary  # noqa: E402
 
 ASSETS = ROOT / "docs/assets"
 
@@ -88,7 +88,7 @@ def main():
     lens = plan.lens
     out = {"lens": {"hfov": round(lens.hfov, 1), "vfov": round(lens.vfov, 1), "reach_m": {n: round(lens.reach(n), 2) for n, _ in CLASSES},
                     "face_from_m": {str(t): round(lens.at(0, 0, 0, t).blind_below(plan.face), 2) for t in (15, 20, 25, 35)}}}
-    out["first_guess"] = {"places": layout(plan.cameras), **summary(plan, plan.cameras)}
+    out["first_guess"] = {"places": layout(plan.cameras), **summary(plan, plan.cameras), "walk": on_the_way(plan, plan.cameras)}
     table, steps = improve(plan)
     out["exchange"] = [{"places": layout([table.cameras[i] for i in s]), "score": round(table.score(s), 4), **summary(plan, [table.cameras[i] for i in s])} for s in steps]
     fourth = table.exchange([*steps[-1], table.greedy(4, steps[-1])[-1]])
@@ -99,7 +99,7 @@ def main():
     for n in range(1, 7):
         s = free.search(n)
         c = sorted((free.cameras[i] for i in s), key=lambda v: (v.x, v.y))
-        out["best"].append({"cameras": n, "score": round(free.score(s), 4), "places": layout(c), **summary(plan, c)})
+        out["best"].append({"cameras": n, "score": round(free.score(s), 4), "places": layout(c), **summary(plan, c), "walk": on_the_way(plan, c)})
         if n in (3, 4):
             save(plan, c, ROOT / f"docs/plans/shop-{n}-cameras.svg")
     save(plan, plan.cameras, ROOT / "docs/plans/shop-first-guess.svg")

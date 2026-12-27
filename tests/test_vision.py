@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from cctvplan.camera import Camera
-from cctvplan.vision import area, blocked, coverage, density, outline, private_seen, summary
+from cctvplan.vision import area, blocked, coverage, density, on_the_way, outline, private_seen, summary
 
 
 def test_shadow_of_a_shelf_by_similar_triangles():
@@ -100,3 +100,13 @@ def test_the_walk_never_goes_through_furniture(shop):
             for b in shop.boxes:
                 r = b["at"]
                 assert not (r[0] - .2 < x < r[2] + .2 and r[1] - .2 < y < r[3] + .2), (x, y, b)
+
+
+def test_metres_on_the_way(hall):
+    # a camera at (0, 3) looks along the x axis, the box from 4 to 5 m hides what lies behind it on the line y = 3
+    hall.walk = [[-1, 3], [9, 3]]
+    w = on_the_way(hall, [hall.lens.at(.01, 3, 0, 15)])
+    assert w["length_m"] == pytest.approx(9, abs=.06)               # the metre outside does not count
+    first = hall.lens.at(.01, 3, 0, 15).blind_below(1.6) + .01
+    assert w["unseen_m"] == pytest.approx(first + 9 - 4, abs=.11)    # under the camera, in the box and behind it
+    assert w["identify_m"] <= w["recognise_m"] <= w["observe_m"] == pytest.approx(9 - w["unseen_m"], abs=.06)

@@ -12,7 +12,7 @@ def shop() -> Plan:
     return Plan.load(ROOT / "plans/shop.yaml")
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def hall() -> Plan:
     """An empty hall of 10 x 6 m with one tall box and one low box."""
     p = Plan.load(ROOT / "plans/shop.yaml")

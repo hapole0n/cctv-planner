@@ -47,7 +47,16 @@
   "identify_m2": 38.4,
   "entrance_share": 0.9269,
   "till_share": 1.0,
-  "private_seen_m2": 4.52
+  "private_seen_m2": 4.52,
+  "walk": {
+   "length_m": 39.25,
+   "unseen_m": 3.4,
+   "monitor_m": 35.85,
+   "detect_m": 35.85,
+   "observe_m": 35.85,
+   "recognise_m": 29.2,
+   "identify_m": 8.64
+  }
  },
  "exchange": [
   {
@@ -480,7 +489,16 @@
    "identify_m2": 13.33,
    "entrance_share": 0.0,
    "till_share": 0.0,
-   "private_seen_m2": 0.0
+   "private_seen_m2": 0.0,
+   "walk": {
+    "length_m": 39.25,
+    "unseen_m": 20.94,
+    "monitor_m": 18.32,
+    "detect_m": 18.32,
+    "observe_m": 18.32,
+    "recognise_m": 7.18,
+    "identify_m": 0.0
+   }
   },
   {
    "cameras": 2,
@@ -509,7 +527,16 @@
    "identify_m2": 26.89,
    "entrance_share": 0.9436,
    "till_share": 1.0,
-   "private_seen_m2": 0.0
+   "private_seen_m2": 0.0,
+   "walk": {
+    "length_m": 39.25,
+    "unseen_m": 8.2,
+    "monitor_m": 31.05,
+    "detect_m": 31.05,
+    "observe_m": 31.05,
+    "recognise_m": 23.75,
+    "identify_m": 8.03
+   }
   },
   {
    "cameras": 3,
@@ -544,7 +571,16 @@
    "identify_m2": 38.67,
    "entrance_share": 0.9436,
    "till_share": 1.0,
-   "private_seen_m2": 0.0
+   "private_seen_m2": 0.0,
+   "walk": {
+    "length_m": 39.25,
+    "unseen_m": 0.75,
+    "monitor_m": 38.5,
+    "detect_m": 38.5,
+    "observe_m": 38.5,
+    "recognise_m": 31.75,
+    "identify_m": 12.23
+   }
   },
   {
    "cameras": 4,
@@ -585,7 +621,16 @@
    "identify_m2": 53.12,
    "entrance_share": 0.9436,
    "till_share": 1.0,
-   "private_seen_m2": 0.0
+   "private_seen_m2": 0.0,
+   "walk": {
+    "length_m": 39.25,
+    "unseen_m": 0.0,
+    "monitor_m": 39.25,
+    "detect_m": 39.25,
+    "observe_m": 39.25,
+    "recognise_m": 34.9,
+    "identify_m": 19.63
+   }
   },
   {
    "cameras": 5,
@@ -632,7 +677,16 @@
    "identify_m2": 56.99,
    "entrance_share": 0.9436,
    "till_share": 1.0,
-   "private_seen_m2": 0.0
+   "private_seen_m2": 0.0,
+   "walk": {
+    "length_m": 39.25,
+    "unseen_m": 0.0,
+    "monitor_m": 39.25,
+    "detect_m": 39.25,
+    "observe_m": 39.25,
+    "recognise_m": 34.9,
+    "identify_m": 18.13
+   }
   },
   {
    "cameras": 6,
@@ -685,7 +739,16 @@
    "identify_m2": 64.7,
    "entrance_share": 0.9936,
    "till_share": 1.0,
-   "private_seen_m2": 0.0
+   "private_seen_m2": 0.0,
+   "walk": {
+    "length_m": 39.25,
+    "unseen_m": 0.0,
+    "monitor_m": 39.25,
+    "detect_m": 39.25,
+    "observe_m": 39.25,
+    "recognise_m": 34.25,
+    "identify_m": 22.17
+   }
   }
  ],
  "pair": {

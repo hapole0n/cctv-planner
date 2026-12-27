@@ -10,9 +10,9 @@
 [![Licencja: MIT](https://img.shields.io/badge/licencja-MIT-000080)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-008080)
 
-Pomieszczenie zapisuje się w pliku tekstowym, a program szuka w nim miejsc na kamery. Dla każdego punktu podłogi podaje, do czego wystarczy tam obraz: żeby zauważyć, że ktoś jest, rozpoznać znajomą osobę albo zidentyfikować obcą. Pokazuje martwe pola, pilnuje, żeby kamery nie zaglądały do przymierzalni, i liczy, na jak długo wystarczy dysk.
+Pomieszczenie opisuje się w pliku tekstowym, a program znajduje miejsca na kamery. Dla każdego punktu podłogi podaje, do czego wystarczy tam obraz: żeby zauważyć, że ktoś jest, rozpoznać znajomą osobę albo zidentyfikować obcą. Pokazuje martwe pola, pilnuje, żeby kamery nie zaglądały do przymierzalni, i liczy, na jak długo wystarczy dysk.
 
-Sklep na tej stronie jest wymyślony i ma 18 x 11 m. **Kamery w trzech wolnych rogach nie widzą 24,5 ze 153 m². Po wyszukiwaniu te same trzy kamery nie widzą 13,2 m², a cztery 5,1 m².** Człowiek z filmu idzie przez sklep 39 m. Przy pierwszym ustawieniu przez 3,4 m nikt go nie widzi, przy czterech kamerach widać go przez całą drogę. Pierwsze ustawienie pokazywało też wnętrze przymierzalni, a przy miejscach znalezionych przez program go nie widać.
+Sklep na tej stronie jest wymyślony i ma 18 x 11 m. **Kamery w trzech wolnych rogach nie widzą 24,5 ze 153 m². Po wyszukiwaniu te same trzy kamery nie widzą 13,2 m², a cztery 5,1 m².** Człowiek z filmu idzie przez sklep 39 m. Przy pierwszym ustawieniu przez 3,4 m nikt go nie widzi, przy czterech kamerach widać go przez całą drogę. Pierwsze ustawienie pokazywało też wnętrze przymierzalni, a po wyszukiwaniu żadna kamera go nie obejmuje.
 
 Światło na filmach to pole widzenia kamer. Tam, gdzie podłoga jest ciemna, żadna kamera nie widzi twarzy. Na kasie pracuje kapibara.
 
@@ -54,7 +54,7 @@ Dla dwóch kamer sprawdzone zostały wszystkie 1 995 003 pary i wyszukiwanie zna
 
 Kamera wisi na wysokości 2,7 m, regał ma 2,1 m, a twarz jest na 1,6 m. Promień, który przechodzi tuż nad dalszą krawędzią regału, obniżył się na drodze od kamery o 0,6 m. Do twarzy brakuje mu jeszcze 0,5 m, więc potrzebuje dodatkowo 0,5 / 0,6 = 0,83 tej samej drogi. Regał, którego dalsza krawędź jest 6 m od kamery, zasłania więc następne 5 m. Większa liczba megapikseli niczego tu nie zmienia. Pomaga wyższe zawieszenie: przy 2,9 m zasłonięte jest 3,75 m.
 
-Program liczy to w trzech wymiarach, co 10 cm podłogi i dla każdego pudła w pomieszczeniu. Dla ścian do sufitu jest druga metoda, dokładne promienie do wszystkich narożników. Test porównuje obie, a ich pola różnią się o mniej niż 0,5 %.
+Program liczy to w trzech wymiarach, co 10 cm podłogi i dla każdego pudła w pomieszczeniu. Dla ścian do sufitu jest druga metoda, dokładne promienie do wszystkich narożników. Test porównuje obie, a obliczone powierzchnie różnią się o mniej niż 0,5 %.
 
 ```mermaid
 flowchart LR
@@ -101,7 +101,7 @@ Na zajęciach używaliśmy trzech funkcji kamery: ruchu w strefie, linii, któr�
 - Jeśli kamera musi zostać tam, gdzie jest, `cctvplan view` zamalowuje pomieszczenie jednym kolorem, od podłogi do 2,1 m. Rozmycie da się częściowo cofnąć obliczeniami, a zamalowanego pola nie.
 - Maska zasłania kawałek obrazu i każdego, kto przed nim stoi. Po prawej zniknął też człowiek, chociaż stoi przed przymierzalnią. Lepiej przenieść kamerę, niż nakładać maskę.
 - Kamera na zajęciach pokazywała rok 2000, bo nikt nie ustawił jej zegara. Nagranie ze złym czasem niewiele dowodzi.
-- W Polsce Kodeks pracy (art. 22(2)) z nielicznymi wyjątkami nie pozwala na kamery w toaletach, szatniach i stołówkach, a pracodawca może przechowywać nagrania najwyżej 3 miesiące. Piszę to z pamięci, więc przed montażem trzeba sprawdzić przepisy.
+- W Polsce Kodeks pracy (art. 22²) z nielicznymi wyjątkami nie pozwala na kamery w toaletach, szatniach i stołówkach, a pracodawca może przechowywać nagrania najwyżej 3 miesiące. Piszę to z pamięci, więc przed montażem trzeba sprawdzić przepisy.
 
 ## Co poszło nie tak i co zmieniłem
 
@@ -131,7 +131,19 @@ cctvplan mask photo.jpg clean.jpg --box .1 .2 .3 .5  # zasłania część zdjęc
 pytest
 ```
 
-W Windows środowisko włącza `.venv\Scripts\activate`. Dla własnego pomieszczenia wystarczy skopiować [plans/shop.yaml](plans/shop.yaml) i zmienić wymiary, pudła z ich wysokością, miejsca prywatne, wymagania stref i dane kamery z karty katalogowej. `python tools/results.py` zapisuje wszystkie liczby z tej strony w [results.json](results.json). Filmy w pełnym rozmiarze są w [wydaniu](https://github.com/hapole0n/cctv-planner/releases/latest).
+W Windows środowisko włącza `.venv\Scripts\activate`. Dla własnego pomieszczenia wystarczy skopiować [plans/shop.yaml](plans/shop.yaml) i zmienić to, co w nim jest. Dane kamery są w jej karcie katalogowej.
+
+```yaml
+size: [18, 11]
+boxes:
+  - {at: [4.0, 5.0, 11.0, 5.7], height: 2.1, kind: shelf}
+private: [[15.6, 0.0, 18.0, 1.3]]
+zones:
+  - {name: till, at: [2.4, 3.4, 4.0, 6.2], need: recognise, weight: 4}
+camera: {focal: 2.8, sensor: [5.37, 3.02], pixels: [1920, 1080], height: 2.7}
+```
+
+`python tools/results.py` zapisuje wszystkie liczby z tej strony w [results.json](results.json). Filmy w pełnym rozmiarze są w [wydaniu](https://github.com/hapole0n/cctv-planner/releases/latest).
 
 | Folder | Co |
 |---|---|
@@ -139,7 +151,7 @@ W Windows środowisko włącza `.venv\Scripts\activate`. Dla własnego pomieszcz
 | `plans/` | sklep |
 | `data/` | alarmy i ustawienia z zajęć, przepływność narysowanych filmów |
 | `tools/` | filmy, wykresy, zdjęcia, pomiar przepływności |
-| `tests/` | testy (55): przypadki policzone na kartce, dwie metody porównane ze sobą, alarmy z zajęć |
+| `tests/` | testy (57): przypadki policzone na kartce, dwie metody porównane ze sobą, alarmy z zajęć |
 | `coursework/` | części naszych dwóch sprawozdań |
 
 ## Ograniczenia

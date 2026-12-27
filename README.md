@@ -18,7 +18,7 @@ In the films the light is what the cameras see. Where the floor is dark, no came
 
 ![Two photos of the laboratory. Left: a white camera, the monitor, two people behind a window and the printed instruction are covered with blue masks. Right: the camera, a router and green cables](docs/assets/lab.jpg)
 
-The camera on the photos is real. In November 2026 our group connected it, set up its alarms and recorded with a software recorder. The times of twelve alarms and the settings from class are in [data](data/README.md), the tests use them. The blue areas are privacy masks, drawn by this program.
+The camera in the photos is real. In November 2026 our group connected it, set up its alarms and recorded with a software recorder. The times of twelve alarms and the settings from class are in [data](data/README.md), the tests use them. The blue areas are privacy masks, drawn by this program.
 
 ## How many pixels a face needs
 
@@ -101,7 +101,7 @@ In class we used three functions of the camera: movement in a zone, a line that 
 - When a camera has to stay where it is, `cctvplan view` paints one colour over the room, from the floor to 2.1 m. A blurred area can partly be calculated back, a filled one cannot.
 - A mask covers a part of the picture and everybody in front of it. On the right the person has disappeared too, although he stands outside the fitting room. Another place for the camera is better than a mask.
 - The camera in class showed the year 2000, because nobody had set its clock. A recording with a wrong time proves little.
-- In Poland the Labour Code (art. 22(2)) keeps cameras out of toilets, changing rooms and canteens, with few exceptions, and allows employers to store recordings for at most 3 months. This is from memory: check the law before you mount anything.
+- In Poland the Labour Code (art. 22²) keeps cameras out of toilets, changing rooms and canteens, with few exceptions, and allows employers to store recordings for at most 3 months. This is from memory: check the law before you mount anything.
 
 ## What went wrong and what I changed
 
@@ -131,7 +131,19 @@ cctvplan mask photo.jpg clean.jpg --box .1 .2 .3 .5  # cover a part of a photo
 pytest
 ```
 
-On Windows activate with `.venv\Scripts\activate`. For your own room copy [plans/shop.yaml](plans/shop.yaml): the size, boxes with their height, private places, what each zone needs and the camera from its data sheet. `python tools/results.py` writes all numbers of this page to [results.json](results.json). Films in full size are in the [release](https://github.com/hapole0n/cctv-planner/releases/latest).
+On Windows activate with `.venv\Scripts\activate`. For your own room copy [plans/shop.yaml](plans/shop.yaml) and change what is in it. The numbers of the camera are in its data sheet.
+
+```yaml
+size: [18, 11]
+boxes:
+  - {at: [4.0, 5.0, 11.0, 5.7], height: 2.1, kind: shelf}
+private: [[15.6, 0.0, 18.0, 1.3]]
+zones:
+  - {name: till, at: [2.4, 3.4, 4.0, 6.2], need: recognise, weight: 4}
+camera: {focal: 2.8, sensor: [5.37, 3.02], pixels: [1920, 1080], height: 2.7}
+```
+
+`python tools/results.py` writes all numbers of this page to [results.json](results.json). Films in full size are in the [release](https://github.com/hapole0n/cctv-planner/releases/latest).
 
 | Folder | What |
 |---|---|
@@ -139,7 +151,7 @@ On Windows activate with `.venv\Scripts\activate`. For your own room copy [plans
 | `plans/` | the shop |
 | `data/` | alarms and settings from class, bit rates of the drawn films |
 | `tools/` | films, charts, photos, bit rates |
-| `tests/` | 55 tests: cases calculated on paper, two methods against each other, the alarms from class |
+| `tests/` | 57 tests: cases calculated on paper, two methods against each other, the alarms from class |
 | `coursework/` | parts of our two reports |
 
 ## Limitations

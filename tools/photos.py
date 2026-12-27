@@ -2,14 +2,16 @@
 
 python tools/photos.py STATION.jpg CAMERA.jpg ZONE.jpg
 python tools/photos.py lists      only the alarm lists, their photos are in coursework/lab1
-Faces, the screen and the printed instruction are painted over with cctvplan.masks, small print on the stand is blurred.
+Faces, the screen and the printed instruction are painted over with cctvplan.masks, small print in the colour of its paper.
+Nothing is blurred: a blur can partly be calculated back.
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+import numpy as np
+from PIL import Image, ImageDraw, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tools/style")]
@@ -30,11 +32,15 @@ def scaled(polygons, k, dx=0, dy=0):
     return [[(x * k + dx, y * k + dy) for x, y in p] for p in polygons]
 
 
-def blurred(im, polygons, r):
-    m = Image.new("L", im.size)
+def blank(im, polygons):
+    """Fills every outline with the colour of the paper in it."""
+    a = np.asarray(im)
     for p in polygons:
+        m = Image.new("L", im.size)
         ImageDraw.Draw(m).polygon(p, fill=255)
-    return Image.composite(im.filter(ImageFilter.GaussianBlur(r)), im, m)
+        paper = np.percentile(a[np.asarray(m) > 0], 75, axis=0)
+        im = paint(im, [p], tuple(int(v) for v in paper))
+    return im
 
 
 def station(path):
@@ -48,7 +54,9 @@ def station(path):
 def camera(path):
     k, dx, dy = .5, 415, 190
     a = read(path)
-    a = blurred(a, scaled([[(120, 0), (412, 0), (400, 132), (120, 122)], [(0, 0), (76, 0), (70, 116), (0, 114)], [(930, 66), (1240, 66), (1330, 196), (975, 196)], [(1355, 164), (1640, 164), (1720, 255), (1385, 258)]], k, dx, dy), 7)
+    a = blank(a, scaled([[(0, 0), (66, 0), (66, 112), (0, 110)], [(138, 0), (404, 0), (399, 98), (300, 119), (136, 118)],
+                         [(941, 72), (1106, 73), (1078, 127), (1055, 136), (1055, 191), (991, 192)], [(1212, 74), (1242, 74), (1319, 189), (1146, 190), (1164, 136)],
+                         [(1362, 168), (1545, 168), (1545, 254), (1426, 252)]], k, dx, dy))
     a = paint(a, scaled([[(46, 184), (268, 124), (294, 146), (62, 208)]], k, dx, dy), (233, 232, 229))
     return a.crop((dx, dy, dx + 770, dy + 660))
 
@@ -75,7 +83,7 @@ def lists():
     w = 806
     s = Ostry(840, sum(round(w * v.height / v.width) + 48 for v in (a, b)) + 18)
     y = 6
-    for im, title, text in ((a, "photo: the camera after five alarms", ["its clock was not set and shows the year 2000"]), (b, "photo: the camera after seven alarms", ["laboratory 1, 16 November 2026"])):
+    for im, title, text in ((a, "photo: the camera after five alarms", ["its clock was not set and shows the year 2000"]), (b, "photo: the camera after seven alarms", ["laboratory 1, November 2026"])):
         y += window(s, 12, y, w, im, title, text) + 6
     Image.fromarray(s.gotowa()).save(ASSETS / "lists.jpg", quality=84)
 

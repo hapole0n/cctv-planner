@@ -34,7 +34,7 @@ def places(plan: Plan, step: float = 0.5, headings=(-60, -45, -30, -15, 0, 15, 3
                 continue
             out += [plan.lens.at(round(float(x), 3), round(float(y), 3), (normal + h + 180) % 360 - 180, t) for h in headings for t in tilts]
     if plan.private:
-        out = [c for c in out if private_seen(plan, [c], 0.3) == 0]
+        out = [c for c in out if private_seen(plan, [c]) == 0]
     return out
 
 
@@ -116,7 +116,7 @@ class Table:
             new[best[1]] = best[2]
             steps.append(new)
 
-    def search(self, n: int, tries: int = 12, seed: int = 1) -> list[int]:
+    def search(self, n: int, tries: int = 30, seed: int = 1) -> list[int]:
         """The best result of the greedy start and of random starts, each improved by exchange."""
         rng = np.random.default_rng(seed)
         starts = [self.greedy(n)] + [list(rng.choice(len(self.cameras), n, replace=False)) for _ in range(tries)]
@@ -127,11 +127,6 @@ class Table:
         a, b, _ = _best_pair(self.values, self.weight)
         return [int(a), int(b)]
 
-    def limit(self, chosen: Sequence[int]) -> float:
-        """No layout with as many cameras can score more than this. A camera never helps more later than it helps now."""
-        g = _gains(self.values, self.weight, self.have(chosen)) / self.top - self.score(chosen)
-        return min(1.0, self.score(chosen) + float(np.sort(g)[-len(chosen):].sum()))
-
 
 def improve(plan: Plan, step: float = 0.25) -> tuple[Table, list[list[int]]]:
     """Starts with the cameras of the plan and moves them one at a time.
@@ -141,7 +136,7 @@ def improve(plan: Plan, step: float = 0.25) -> tuple[Table, list[list[int]]]:
     free = places(plan)
     table = Table.build(plan, free + plan.cameras, step)
     for i, c in enumerate(plan.cameras):
-        if private_seen(plan, [c], 0.3) > 0:
+        if private_seen(plan, [c]) > 0:
             table.values[len(free) + i] = 0
     start = [len(free) + i for i in range(len(plan.cameras))]
     return table, table.exchange(start)

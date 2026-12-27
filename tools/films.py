@@ -1,6 +1,6 @@
 """Pictures and films of the README, all calculated from plans/shop.yaml.
 
-python tools/films.py story | search | lines | faces | privacy | banner | mp4 OUT_DIR
+python tools/films.py story | search | lines | faces | privacy | banner | mp4 OUT_DIR [walk search alarms]
 Frames are kept in build/, so that banner and mp4 do not calculate them again.
 """
 from __future__ import annotations
@@ -210,13 +210,13 @@ def bar(s, box, ppm):
 
 
 def story_picture(f):
-    s = Ostry(840, 352)
+    s = Ostry(840, 362)
     c = s.window(6, 6, W // 2 + 10, H // 2 + 46, "First guess: a camera in every free corner" if f["part"] == 0 else "Places found by the program", "camera", status=[f"{f['count']} cameras", f"blind: {f['blind']:.1f} m2 of 153 m2", "dark: nobody sees a face there"])
     s.foto(Box(c.x + 1, c.y + 1, W // 2, H // 2), f["im"])
     x = W // 2 + 22
     w = 840 - x - 6
     side_window(s, x, 6, w, f, 222)
-    c = s.window(x, 232, w, 114, "what it is good for", "info")
+    c = s.window(x, 232, w, 124, "what it is good for", "info")
     name = f["class"]
     s.text(c.x + 8, c.y + 5, WORDS[name], "h2", {None: o.RED, "observe": o.BLUE, "recognise": (150, 88, 0), "identify": (0, 110, 50)}.get(name, o.NAVY))
     s.text(c.x + 8, c.y + 33, f"{f['ppm']:.0f} pixels per metre, camera {f['camera'] + 1}" if name else "walks behind the shelf unseen", "ui")
@@ -270,7 +270,7 @@ def search():
     fr = search_frames(Plan.load(ROOT / "plans/shop.yaml"))
     frames, ms, done = [], [], []
     for f in fr:
-        s = Ostry(840, 352)
+        s = Ostry(840, 362)
         c = s.window(6, 6, W // 2 + 10, H // 2 + 46, "search.exe", "scope", status=[f"{f['count']} cameras", f["text"]])
         s.foto(Box(c.x + 1, c.y + 1, W // 2, H // 2), f["im"])
         x = W // 2 + 22
@@ -287,7 +287,7 @@ def search():
             h = int(v / 27 * (b.h - 24))
             s.rect(Box(b.x + 8 + i * gap, b.b - 5 - h, gap - 4, h), o.RED if v > 8 else (30, 150, 80))
             s.text(b.x + 8 + i * gap + (gap - 4) // 2, b.b - 18 - h, f"{v:.0f}", "small", anchor="ma")
-        c = s.window(x, 210, w, 136, "result", "info")
+        c = s.window(x, 210, w, 146, "result", "info")
         s.lines(c.x + 8, c.y + 5, ["good enough for its place:", "", "looks into fitting rooms:"], "ui", step=22)
         s.text(c.x + 8, c.y + 23, f"{100 * f['enough_share']:.1f} % of the floor", "leadb", o.NAVY)
         v = f["private_seen_m2"]
@@ -351,7 +351,7 @@ def lines():
     fr = cached("lines", lambda: lines_frames(Plan.load(ROOT / "plans/shop.yaml")))
     frames, ms = [], []
     for i, f in enumerate(fr):
-        s = Ostry(840, 352)
+        s = Ostry(840, 362)
         c = s.window(6, 6, W // 2 + 10, H // 2 + 46, "camera picture, drawn", "camera", status=["green: a line", "yellow: a zone at the till", f"{f['t']:.1f} s"])
         s.foto(Box(c.x + 1, c.y + 1, W // 2, H // 2), f["im"])
         x = W // 2 + 22
@@ -363,7 +363,7 @@ def lines():
                 s.rect(Box(c.x + 5, c.y + 6 + j * 16, c.w - 10, 16), o.GOLD)
             s.text(c.x + 10, c.y + 7 + j * 16, f"{t:4.1f} s", "mono")
             s.text(c.x + 66, c.y + 7 + j * 16, text, "ui")
-        c = s.window(x, 234, w, 112, "movement in the zone", "wave")
+        c = s.window(x, 234, w, 122, "movement in the zone", "wave")
         b = Box(c.x + 3, c.y + 3, c.w - 6, c.h - 6)
         s.sunken(b, o.BLACK)
         i0 = max(0, i - 78)
@@ -450,13 +450,16 @@ def banner():
     return frames, ms
 
 
-def mp4(out):
-    """The films as H.264 for the release."""
+def mp4(out, *names):
+    """The films as H.264 for the release, all of them or only walk, search, alarms."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    for name, (frames, ms) in (("cctv_walk", story()), ("cctv_search", search()), ("cctv_alarms", lines())):
+    for name, make in (("walk", story), ("search", search), ("alarms", lines)):
+        if names and name not in names:
+            continue
+        frames, ms = make()
         h, w = frames[0].shape[:2]
-        p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", "20", "-i", "-", "-an", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-map_metadata", "-1", str(out / f"{name}.mp4")], stdin=subprocess.PIPE)
+        p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", "20", "-i", "-", "-an", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-map_metadata", "-1", str(out / f"cctv_{name}.mp4")], stdin=subprocess.PIPE)
         for f, t in zip(frames, ms, strict=True):
             for _ in range(max(1, round(t / 50))):
                 p.stdin.write(f.tobytes())

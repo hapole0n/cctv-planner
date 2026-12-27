@@ -48,7 +48,7 @@ def charts(best, guess, rates, lists):
     a.set(title="Blind floor, places found by the program", xlabel="number of cameras", ylabel="m2 of 153 m2", ylim=(0, 78))
     a.grid(axis="x", visible=False)
     mbit = np.linspace(.5, 10, 200)
-    for k, colour, y in ((1, NAVY, 3.0), (2, TEAL, 1.6), (4, "#9a6b00", .2)):
+    for k, colour, y in ((1, NAVY, 3.5), (2, TEAL, 2.1), (4, "#9a6b00", .7)):
         b.plot(mbit, [hours_on(10, m, k) for m in mbit], color=colour)
         b.text(10.15, y, f"{k} camera" + "s" * (k > 1), color=colour, va="center", fontsize=9)
     for m, text, y in ((float(rates[1]["mbit_per_s"]), "drawn film, light on", 21.5), (float(rates[3]["mbit_per_s"]), "drawn film, dark", 13.0)):

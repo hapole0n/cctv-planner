@@ -15,7 +15,7 @@ def table(shop):
 def test_places_are_free_and_do_not_look_into_private_rooms(shop):
     p = places(shop, step=2.0, headings=(-45, 0, 45), tilts=(20,))
     assert len(p) > 30
-    assert max(private_seen(shop, [c], .03) for c in p) < .1          # the search looks every 0.1 m, a sliver can be left
+    assert max(private_seen(shop, [c], .02) for c in p) < .005        # the search looks every 5 cm, here every 2 cm
     for c in p:
         assert 0 < c.x < 18 and 0 < c.y < 11
 

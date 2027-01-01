@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 
 import numpy as np
 from numba import njit, prange
@@ -94,20 +94,35 @@ def summary(plan: Plan, cameras: Sequence[Camera], step: float = 0.1) -> dict:
     return {k: round(float(v), 4) for k, v in out.items()}
 
 
-def private_seen(plan: Plan, cameras: Sequence[Camera], step: float = 0.1, heights: Sequence[float] = ()) -> float:
-    """Floor area of private places where a part of a person can be seen without a mask: feet, legs, body, face or head.
+#: heights at which private places are checked, from the feet to the head, every 10 cm. A few heights are not enough:
+#: the picture of a camera can begin or end between two of them
+PERSON = tuple(k / 10 for k in range(1, 21))
 
-    A camera far away can have only legs in its picture, one close by can look over a partition.
-    """
-    total = 0.0
+
+def _private(plan: Plan, cameras: Sequence[Camera], step: float, heights: Sequence[float]) -> Iterator[np.ndarray]:
+    """One table per private place: does this camera (row) see a part of a person at this point of the floor (column)?"""
     for x0, y0, x1, y1 in plan.private:
         gx, gy = np.meshgrid(np.arange(x0 + step / 2, x1, step), np.arange(y0 + step / 2, y1, step))
-        if len(cameras):
-            seen = np.zeros(gx.size, bool)
-            for z in heights or (0.1, 0.5, 1.0, plan.face, 2.0):
-                seen |= density(plan, cameras, gx, gy, z).max(0) > 0
-            total += seen.sum() * step * step
-    return total
+        seen = np.zeros((len(cameras), gx.size), bool)
+        for z in heights:
+            seen |= density(plan, cameras, gx, gy, z) > 0
+        yield seen
+
+
+def private_seen(plan: Plan, cameras: Sequence[Camera], step: float = 0.1, heights: Sequence[float] = PERSON) -> float:
+    """Floor area of private places where a part of a person can be seen without a mask.
+
+    A camera far away can have only the legs in its picture, one close by can look over a partition at a head.
+    """
+    return sum(int(seen.any(0).sum()) for seen in _private(plan, cameras, step, heights)) * step * step
+
+
+def looks_inside(plan: Plan, cameras: Sequence[Camera], step: float = 0.1) -> np.ndarray:
+    """For every camera on its own: does it see a part of a person in a private place?"""
+    out = np.zeros(len(cameras), bool)
+    for seen in _private(plan, cameras, step, PERSON):
+        out |= seen.any(1)
+    return out
 
 
 def on_the_way(plan: Plan, cameras: Sequence[Camera], step: float = 0.05) -> dict[str, float]:

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from cctvplan.camera import Camera
-from cctvplan.vision import area, blocked, coverage, density, on_the_way, outline, private_seen, summary
+from cctvplan.vision import area, blocked, coverage, density, looks_inside, on_the_way, outline, private_seen, summary
 
 
 def test_shadow_of_a_shelf_by_similar_triangles():
@@ -100,6 +100,14 @@ def test_legs_and_heads_in_the_fitting_rooms_count(shop):
     assert private_seen(shop, [legs]) > 1
     assert private_seen(shop, [heads]) > 0
     assert private_seen(shop, [legs, heads], heights=(1.0, 1.6)) == 0
+    assert looks_inside(shop, [legs, heads, shop.lens.at(.05, .05, 60, 25)]).tolist() == [True, True, False]
+
+
+def test_a_slice_between_two_heights_counts(shop):
+    """Five heights are not enough either: this picture shows the far corner of the rooms only from 0.7 to 0.8 m."""
+    c = shop.lens.at(.05, 6.491, 0, 35)
+    assert private_seen(shop, [c], heights=(.1, .5, 1.0, 1.6, 2.0)) == 0
+    assert private_seen(shop, [c]) > .1
 
 
 def test_the_walk_never_goes_through_furniture(shop):

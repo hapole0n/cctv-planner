@@ -9,7 +9,7 @@ from numba import njit, prange
 
 from .camera import Camera
 from .plan import Plan
-from .vision import density, private_seen
+from .vision import density, looks_inside, private_seen
 
 
 def places(plan: Plan, step: float = 0.5, headings=(-60, -45, -30, -15, 0, 15, 30, 45, 60), tilts=(15, 25, 35)) -> list[Camera]:
@@ -34,8 +34,8 @@ def places(plan: Plan, step: float = 0.5, headings=(-60, -45, -30, -15, 0, 15, 3
                 continue
             out += [plan.lens.at(round(float(x), 3), round(float(y), 3), (normal + h + 180) % 360 - 180, t) for h in headings for t in tilts]
     out = list(dict.fromkeys(out))          # a corner belongs to two walls and comes twice
-    if plan.private:
-        out = [c for c in out if private_seen(plan, [c]) == 0]
+    for grid in (0.1, 0.05):                # the coarse grid throws out most of them, the fine one looks at the rest
+        out = [c for c, bad in zip(out, looks_inside(plan, out, grid), strict=True) if not bad]
     return out
 
 

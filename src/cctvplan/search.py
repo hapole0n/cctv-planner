@@ -33,6 +33,7 @@ def places(plan: Plan, step: float = 0.5, headings=(-60, -45, -30, -15, 0, 15, 3
             if not (0 < x < w and 0 < y < d) or any(r[0] <= x <= r[2] and r[1] <= y <= r[3] for r in hidden):
                 continue
             out += [plan.lens.at(round(float(x), 3), round(float(y), 3), (normal + h + 180) % 360 - 180, t) for h in headings for t in tilts]
+    out = list(dict.fromkeys(out))          # a corner belongs to two walls and comes twice
     if plan.private:
         out = [c for c in out if private_seen(plan, [c]) == 0]
     return out

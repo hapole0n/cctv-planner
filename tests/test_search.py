@@ -1,4 +1,5 @@
 import itertools
+from dataclasses import replace
 
 import pytest
 
@@ -17,6 +18,13 @@ def test_places_are_free_and_do_not_look_into_private_rooms(shop):
     assert max(private_seen(shop, [c], .03) for c in p) < .1          # the search looks every 0.1 m, a sliver can be left
     for c in p:
         assert 0 < c.x < 18 and 0 < c.y < 11
+
+
+def test_a_corner_is_offered_once(shop):
+    """Two walls meet in a corner and both offer a camera there, with the same direction."""
+    p = places(replace(shop, private=[]), step=2.0, headings=(-45, 0, 45), tilts=(20,))
+    assert shop.lens.at(.05, .05, 45, 20) in p
+    assert len(set(p)) == len(p)
 
 
 def test_best_pair_is_the_best_of_all_pairs(table):

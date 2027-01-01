@@ -1,5 +1,9 @@
-scene,encoder,mbit_per_s,gb_per_day
-"empty shop, light on",x264,0.778,8.4
-"a person walks, light on",x264,0.888,9.59
-"empty shop, dark, noise",x264,3.797,41.01
-"a person walks, dark, noise",x264,4.093,44.21
+scene,noise,encoder,mbit_per_s,gb_per_day
+"empty shop, light on",0,x264,0.778,8.4
+"a person walks, light on",0,x264,0.888,9.59
+"empty shop, dark",3,x264,0.624,6.74
+"a person walks, dark",3,x264,0.687,7.42
+"empty shop, dark",4,x264,1.674,18.08
+"a person walks, dark",4,x264,1.832,19.79
+"empty shop, dark",5,x264,3.797,41.01
+"a person walks, dark",5,x264,4.093,44.21

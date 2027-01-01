@@ -1,7 +1,9 @@
-"""How many Mbit/s a drawn film of the shop needs: empty or with a person, by day and with the noise of a dark room.
+"""How many Mbit/s a drawn film of the shop needs: empty or with a person, with the lamps on and with the noise of a dark room.
 
 python tools/bitrate.py      writes data/bitrate.csv. 1920 x 1080, 15 frames per second, 12 s, a key frame every 2 s, no B frames.
 The encoder is x264 of ffmpeg with constant quality 25, not the encoder of the camera in the laboratory.
+How strong the noise of a real camera in the dark is, nobody measured. The result depends on it, so three strengths are tried:
+a standard deviation of 3, 4 and 5 of 255 levels. Cut to whole levels, as it is added here, that is 2.6, 3.6 and 4.6.
 """
 from __future__ import annotations
 
@@ -58,10 +60,11 @@ def main():
     plan = Plan.load(ROOT / "plans/shop.yaml")
     camera = plan.cameras[1]
     rows = []
-    for scene, moving, noise in (("empty shop, light on", 0, 0), ("a person walks, light on", 1, 0), ("empty shop, dark, noise", 0, 5), ("a person walks, dark, noise", 1, 5)):
-        mbit = size(pictures(plan, camera, moving), noise) * 8 / SECONDS / 1e6
-        rows.append({"scene": scene, "encoder": "x264", "mbit_per_s": round(mbit, 3), "gb_per_day": round(mbit / 8 * 86.4, 2)})
-        print(rows[-1], flush=True)
+    for noise in (0, 3, 4, 5):
+        for moving, scene in enumerate(("empty shop", "a person walks")):
+            mbit = size(pictures(plan, camera, moving), noise) * 8 / SECONDS / 1e6
+            rows.append({"scene": scene + (", dark" if noise else ", light on"), "noise": noise, "encoder": "x264", "mbit_per_s": round(mbit, 3), "gb_per_day": round(mbit / 8 * 86.4, 2)})
+            print(rows[-1], flush=True)
     with open(ROOT / "data/bitrate.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, rows[0], lineterminator="\n")
         w.writeheader()

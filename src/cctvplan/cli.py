@@ -2,10 +2,25 @@
 from __future__ import annotations
 
 import argparse
+import math
 from collections.abc import Sequence
 from pathlib import Path
 
 from .camera import CLASSES, Camera
+
+
+def positive(text: str) -> float:
+    v = float(text)
+    if not 0 < v < math.inf:
+        raise argparse.ArgumentTypeError("must be more than 0")
+    return v
+
+
+def whole(text: str) -> int:
+    v = int(text)
+    if v < 1:
+        raise argparse.ArgumentTypeError("must be 1 or more")
+    return v
 
 
 def show(cameras: Sequence[Camera]) -> None:
@@ -31,24 +46,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         q = sub.add_parser(name, help=text)
         q.add_argument("plan", type=Path)
         if name in ("search", "draw"):
-            q.add_argument("-n", type=int, help="number of cameras to place anew")
+            q.add_argument("-n", type=whole, help="number of cameras to place anew")
         if name in ("draw", "view"):
             q.add_argument("-o", "--out", type=Path, default=Path("plan.svg" if name == "draw" else "view.png"))
         if name == "view":
-            q.add_argument("-c", "--camera", type=int, default=1)
+            q.add_argument("-c", "--camera", type=whole, default=1)
             q.add_argument("--no-mask", action="store_true")
     q = sub.add_parser("lens", help="how far each class reaches")
-    q.add_argument("--focal", type=float, default=2.8)
-    q.add_argument("--sensor", type=float, nargs=2, default=(5.37, 3.02), metavar=("WIDTH", "HEIGHT"), help="millimetres")
-    q.add_argument("--pixels", type=int, nargs=2, default=(1920, 1080))
+    q.add_argument("--focal", type=positive, default=2.8)
+    q.add_argument("--sensor", type=positive, nargs=2, default=(5.37, 3.02), metavar=("WIDTH", "HEIGHT"), help="millimetres")
+    q.add_argument("--pixels", type=whole, nargs=2, default=(1920, 1080))
     q.add_argument("--height", type=float, default=2.7)
     q.add_argument("--tilt", type=float, default=20)
     q = sub.add_parser("disk", help="days of recording")
-    q.add_argument("--gb", type=float, default=1000)
-    q.add_argument("--mbit", type=float, default=4, help="per camera")
-    q.add_argument("--cameras", type=int, default=1)
+    q.add_argument("--gb", type=positive, default=1000)
+    q.add_argument("--mbit", type=positive, default=4, help="per camera")
+    q.add_argument("--cameras", type=whole, default=1)
     q.add_argument("--reserve", type=float, default=5, help="percent that stay free")
-    q.add_argument("--hours", type=float, default=24, help="hours recorded per day")
+    q.add_argument("--hours", type=positive, default=24, help="hours recorded per day")
     q = sub.add_parser("mask", help="paint rectangles over parts of a photo")
     q.add_argument("photo", type=Path)
     q.add_argument("out", type=Path)
@@ -71,19 +86,34 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         from .masks import paint
 
-        im = ImageOps.exif_transpose(Image.open(a.photo)).convert("RGB")
+        try:
+            im = ImageOps.exif_transpose(Image.open(a.photo)).convert("RGB")
+        except OSError as e:
+            p.error(str(e))
         w, h = im.size
         paint(im, [[(x0 * w, y0 * h), (x1 * w, y0 * h), (x1 * w, y1 * h), (x0 * w, y1 * h)] for x0, y0, x1, y1 in a.box]).save(a.out)
     else:
+        from yaml import YAMLError
+
         from .plan import Plan
 
-        plan = Plan.load(a.plan)
+        try:
+            plan = Plan.load(a.plan)
+        except KeyError as e:
+            p.error(f"{a.plan}: {e} is missing")
+        except (OSError, ValueError, YAMLError) as e:
+            p.error(str(e))
         cameras = plan.cameras
         if getattr(a, "n", None) or a.job == "search":
             from .search import Table, places
 
-            table = Table.build(plan, places(plan))
-            cameras = [table.cameras[i] for i in table.search(a.n or len(cameras) or 1)]
+            n, free = a.n or len(cameras) or 1, places(plan)
+            if not free:
+                p.error("no place on the walls respects the private places")
+            if n > len(free):
+                p.error(f"only {len(free)} places on the walls respect the private places")
+            table = Table.build(plan, free)
+            cameras = [table.cameras[i] for i in table.search(n)]
         if a.job in ("check", "search"):
             show(cameras)
             numbers(plan, cameras)

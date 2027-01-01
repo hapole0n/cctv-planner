@@ -92,6 +92,24 @@ def test_a_small_plan_without_extras(tmp_path, capsys):
     assert Image.open(tmp_path / "room.png").size == (960, 540)
 
 
+@pytest.mark.parametrize(("command", "text"), [
+    (["search", "{plan}", "-n", "2"], "no place on the walls respects the private places"),
+    (["search", "{plan}", "-n", "0"], "must be 1 or more"),
+    (["check", "{none}"], "No such file"),
+    (["mask", "{none}", "{none}", "--box", "0", "0", "1", "1"], "No such file"),
+    (["check", "{half}"], "'size' is missing"),
+    (["disk", "--mbit", "0"], "must be more than 0"),
+    (["lens", "--focal", "-2"], "must be more than 0")])
+def test_mistakes_get_one_sentence(command, text, tmp_path, capsys):
+    camera = "camera: {focal: 2.8, sensor: [5.37, 3.02], pixels: [1920, 1080], height: 2.5}\n"
+    (tmp_path / "plan.yaml").write_text("size: [5, 4]\nheight: 2.8\nprivate: [[0, 0, 5, 4]]\n" + camera)
+    (tmp_path / "half.yaml").write_text(camera)
+    names = {k: str(tmp_path / f"{k}.yaml") for k in ("plan", "half", "none")}
+    with pytest.raises(SystemExit) as stop:
+        main([c.format(**names) for c in command])
+    assert stop.value.code == 2 and text in capsys.readouterr().err
+
+
 def test_wrong_plans_are_named(tmp_path):
     from cctvplan.plan import Plan
 

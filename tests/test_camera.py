@@ -1,4 +1,4 @@
-"""Cases calculated on paper."""
+"""Cases with a known answer."""
 import math
 
 import pytest
@@ -29,7 +29,8 @@ def test_reach_and_class_agree():
         assert class_of(c.scale / (d + 1e-6)) != name
 
 
-@pytest.mark.parametrize(("ppm", "name"), [(12.4, None), (12.5, "monitor"), (25, "detect"), (62.5, "observe"), (124.9, "observe"), (125, "recognise"), (250, "identify"), (900, "identify")])
+@pytest.mark.parametrize(("ppm", "name"), [(12.4, None), (12.5, "monitor"), (24.9, "monitor"), (25, "detect"), (62.4, "detect"), (62.5, "observe"),
+                                            (124.9, "observe"), (125, "recognise"), (249.9, "recognise"), (250, "identify"), (900, "identify")])
 def test_limits(ppm, name):
     assert class_of(ppm) == name
 

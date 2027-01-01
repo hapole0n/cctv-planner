@@ -13,7 +13,7 @@ def alarms(name):
         return [float(r["seconds"]) for r in csv.DictReader(f) if r["list"] == name]
 
 
-def test_disk_on_paper():
+def test_disk_with_a_known_answer():
     # 8 Mbit/s is 1 MB/s, a day has 86400 s: 86.4 GB
     assert gigabytes(8, 24) == pytest.approx(86.4)
     assert gigabytes(8, 24, 3) == pytest.approx(259.2)

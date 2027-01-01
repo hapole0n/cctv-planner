@@ -51,9 +51,10 @@ def test_outline_behind_a_wall():
     assert area(outline(p, 1e-9, 3)) == pytest.approx(60 - 21, abs=1e-3)
 
 
-def test_outline_and_grid_agree(shop):
-    """Two different ways to the same area: rays to corners and a grid of points at the height of the camera."""
-    x, y = 13.0, 1.0
+@pytest.mark.parametrize(("x", "y"), [(13.0, 1.0), (6.8, 10.18)])
+def test_outline_and_grid_agree(shop, x, y):
+    """Two different ways to the same area: rays to corners and a grid of points at the height of the camera.
+    From the first place only the store room is hidden, from the second its wall throws a shadow into the shop too."""
     gx, gy = np.meshgrid(np.arange(.025, 18, .05), np.arange(.025, 11, .05))
     free = [not blocked(x, y, 2.7, a, b, 2.7, shop.solids()) for a, b in zip(gx.ravel(), gy.ravel(), strict=True)]
     grid = np.array(free).sum() * .05**2

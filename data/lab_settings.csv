@@ -1,0 +1,10 @@
+laboratory,page,setting,value,unit
+1,6,remove jitter (quiet time between alarms),5,s
+1,6,delay of the alarm,10,s
+1,6,sensitivity,25,
+1,6,threshold,47,
+2,8,longest film file,1,min
+2,8,folder for recordings,10,GB
+2,8,capacity threshold,5,%
+2,8,before the alarm,30,s
+2,8,after the alarm,30,s

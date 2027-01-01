@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -e ".[pictures,dev]"
+      - run: ruff check .
+      - run: pytest -q
+      - run: cctvplan check plans/shop.yaml
+      - run: cctvplan search plans/shop.yaml -n 4
+      - run: cctvplan draw plans/shop.yaml -n 4 -o build/shop.svg
+      - run: cctvplan view plans/shop.yaml -c 2 -o build/camera2.png
+      - uses: actions/upload-artifact@v7
+        if: matrix.python == '3.13'
+        with:
+          name: plan
+          path: build/

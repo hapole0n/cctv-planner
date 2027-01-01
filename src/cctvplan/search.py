@@ -118,10 +118,14 @@ class Table:
             steps.append(new)
 
     def search(self, n: int, tries: int = 30, seed: int = 1) -> list[int]:
-        """The best result of the greedy start and of random starts, each improved by exchange."""
+        """The best result of the greedy start and of random starts, each improved by exchange.
+
+        From left to right on the plan, so that a camera has the same number in the list, on the plan and in the films.
+        """
         rng = np.random.default_rng(seed)
         starts = [self.greedy(n)] + [list(rng.choice(len(self.cameras), n, replace=False)) for _ in range(tries)]
-        return max((self.exchange(s)[-1] for s in starts), key=self.score)
+        best = max((self.exchange(s)[-1] for s in starts), key=self.score)
+        return sorted(best, key=lambda i: (self.cameras[i].x, self.cameras[i].y, self.cameras[i].yaw))
 
     def best_pair(self) -> list[int]:
         """The proven optimum for two cameras: all pairs are tried."""

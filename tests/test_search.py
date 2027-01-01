@@ -38,6 +38,11 @@ def test_search_finds_the_proven_best_pair(table):
     assert table.score(table.search(2)) == pytest.approx(table.score(table.best_pair()))
 
 
+def test_cameras_are_numbered_from_left_to_right(table):
+    c = [table.cameras[i] for i in table.search(4)]
+    assert c == sorted(c, key=lambda v: (v.x, v.y, v.yaw))
+
+
 def test_exchange_never_gets_worse(table):
     s = [table.score(v) for v in table.exchange([0, 1, 2])]
     assert all(b > a for a, b in itertools.pairwise(s))

@@ -113,7 +113,7 @@ def better(plan):
     free = Table.build(plan, places(plan))
     best = [free.cameras[i] for i in free.search(4)]
     three, four = ([[table.cameras[i] for i in s] for s in part] for part in (steps, four))
-    return three, four, four[-1] if set(best) == set(four[-1]) else best
+    return three, four, best
 
 
 def cached(name, make):
@@ -261,7 +261,7 @@ def search_frames(plan):
             row[k] = b[k] if t == 1 else c
             picture(row, f"camera {k + 1} moves", 120 if t < 1 else 900)
     out[-1]["text"], out[-1]["ms"] = "no single move helps any more", 3400
-    if best != every[-1]:
+    if set(best) != set(every[-1]):
         picture(best, "the best of 31 starts", 3400)
     return out
 

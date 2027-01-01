@@ -94,14 +94,17 @@ def summary(plan: Plan, cameras: Sequence[Camera], step: float = 0.1) -> dict:
     return {k: round(float(v), 4) for k, v in out.items()}
 
 
-def private_seen(plan: Plan, cameras: Sequence[Camera], step: float = 0.1) -> float:
-    """Floor area of private places where a face or a body can be seen without a mask."""
+def private_seen(plan: Plan, cameras: Sequence[Camera], step: float = 0.1, heights: Sequence[float] = ()) -> float:
+    """Floor area of private places where a part of a person can be seen without a mask: feet, legs, body, face or head.
+
+    A camera far away can have only legs in its picture, one close by can look over a partition.
+    """
     total = 0.0
     for x0, y0, x1, y1 in plan.private:
         gx, gy = np.meshgrid(np.arange(x0 + step / 2, x1, step), np.arange(y0 + step / 2, y1, step))
         if len(cameras):
             seen = np.zeros(gx.size, bool)
-            for z in (plan.face, 1.0):
+            for z in heights or (0.1, 0.5, 1.0, plan.face, 2.0):
                 seen |= density(plan, cameras, gx, gy, z).max(0) > 0
             total += seen.sum() * step * step
     return total

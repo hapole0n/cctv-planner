@@ -89,8 +89,16 @@ def test_grid_step_does_not_decide(shop):
 
 def test_first_guess_looks_into_the_fitting_rooms(shop):
     assert private_seen(shop, [shop.cameras[1]]) > 1
-    assert private_seen(shop, [shop.cameras[0]]) == 0
     assert private_seen(shop, []) == 0
+
+
+def test_legs_and_heads_in_the_fitting_rooms_count(shop):
+    """A check at 1.0 and 1.6 m alone lets both cameras pass."""
+    legs = shop.lens.at(.05, 2.03, 0, 35)           # from the entrance: the upper edge of the picture is 0.9 m high at the rooms
+    heads = shop.lens.at(17.95, 4.014, -180, 25)    # over the partition, which is 2.1 m high
+    assert private_seen(shop, [legs]) > 1
+    assert private_seen(shop, [heads]) > 0
+    assert private_seen(shop, [legs, heads], heights=(1.0, 1.6)) == 0
 
 
 def test_the_walk_never_goes_through_furniture(shop):

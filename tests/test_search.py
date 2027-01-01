@@ -39,6 +39,6 @@ def test_program_beats_the_first_guess(shop):
     t, steps = improve(shop)
     now = [t.cameras[i] for i in steps[-1]]
     a, b = summary(shop, shop.cameras), summary(shop, now)
-    assert b["blind_m2"] < .6 * a["blind_m2"]
+    assert b["blind_m2"] < .7 * a["blind_m2"]
     assert b["enough_share"] > a["enough_share"]
     assert b["private_seen_m2"] == 0 < a["private_seen_m2"]

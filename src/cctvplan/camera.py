@@ -1,6 +1,6 @@
 """A camera as a pinhole: sensor, lens, position. How many pixels a metre gets, and what that is good for.
 
-The classes are those of EN 62676-4, quoted from knowledge: compare them with the document before a real project.
+The classes are those of EN 62676-4, edition of 2015, quoted from memory: compare them with the edition in force before a real project.
 """
 from __future__ import annotations
 

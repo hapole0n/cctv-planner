@@ -1,3 +1,4 @@
+import json
 import math
 
 import numpy as np
@@ -62,6 +63,19 @@ def test_picture_agrees_with_the_projection(shop):
     assert cols.min() < min(body) and cols.max() > max(body)
     window = camera_picture(shop, c, width=480, height=270, window=(100, 50, 60, 40), aa=1)
     assert np.abs(window.astype(int) - empty[50:90, 100:160]).max() <= 1
+
+
+def test_people_in_the_fitting_rooms_change_no_pixel(shop):
+    """The ray tracer is asked instead of the formula: 30 people stand in the rooms, and the pictures of the places from the search stay the same."""
+    crowd = [person(x, y, math.pi) for x in np.arange(15.85, 17.9, .5) for y in (.25, .65, 1.05, 1.65, 2.0, 2.35)]
+
+    def changed(c):
+        a, b = (camera_picture(shop, c, who, 960, 540, aa=1).astype(int) for who in ([], crowd))
+        return int((np.abs(a - b).sum(-1) > 0).sum())
+
+    assert changed(shop.lens.at(.05, 2.03, 0, 35)) > 100        # this place passed when only 1.0 and 1.6 m were checked
+    best = json.loads((ROOT / "results.json").read_text(encoding="utf-8"))["best"]
+    assert [changed(shop.lens.at(*v)) for v in best[3]["places"]] == [0, 0, 0, 0]
 
 
 def test_svg_and_command_line(shop, tmp_path, capsys):

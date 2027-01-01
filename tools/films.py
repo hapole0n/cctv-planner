@@ -27,7 +27,7 @@ from cctvplan.masks import masks, paint  # noqa: E402
 from cctvplan.plan import Plan  # noqa: E402
 from cctvplan.render import LIGHT, camera_picture, capybara, frame_of, haze, night, overview, person, project  # noqa: E402
 from cctvplan.search import Table, improve, places  # noqa: E402
-from cctvplan.vision import density, summary  # noqa: E402
+from cctvplan.vision import density, looks_inside, summary  # noqa: E402
 
 ASSETS, BUILD = ROOT / "docs/assets", ROOT / "build"
 FONT = str(ROOT / "tools/style/fonts/LiberationSans-Bold.ttf")
@@ -97,10 +97,19 @@ def ring(im, view, x, y, c, r=.42):
 
 
 def numbers_on(im, view, cameras):
+    """The number hangs where the camera hangs. A line goes down to its place on the wall, without it a camera
+    beside the fitting rooms seems to hang inside."""
     d = ImageDraw.Draw(im)
+    used = []
     for i, c in enumerate(cameras, 1):
         u, v = project(view, im.width, im.height, (c.x, c.y, c.z))
         u, v = min(max(u, 17), im.width - 17), min(max(v, 17), im.height - 17)
+        while any(abs(u - a) < 30 and abs(v - b) < 30 for a, b in used):        # two cameras in one corner: numbers side by side
+            u += 32
+        used.append((u, v))
+        a, b = project(view, im.width, im.height, (c.x, c.y, 0))
+        d.line([(a, b), (u, v)], fill="#ffffff", width=3)
+        d.ellipse([a - 5, b - 5, a + 5, b + 5], fill="#ffffff", outline="#0a0d18")
         d.ellipse([u - 15, v - 15, u + 15, v + 15], fill="#ffffff", outline="#0a0d18", width=2)
         d.text((u, v), str(i), font=font(20), fill="#000080", anchor="mm")
 
@@ -254,12 +263,13 @@ def search_frames(plan):
             continue
         k = next(i for i in range(len(a)) if a[i] != b[i])
         turn = (b[k].yaw - a[k].yaw + 180) % 360 - 180
+        text = f"camera {k + 1} saw into the fitting rooms and has to move" if looks_inside(plan, [a[k]])[0] else f"camera {k + 1} moves"
         for t in (.2, .4, .6, .8, 1):
             u = t * t * (3 - 2 * t)
             c = a[k].at(a[k].x + (b[k].x - a[k].x) * u, a[k].y + (b[k].y - a[k].y) * u, a[k].yaw + turn * u, a[k].tilt + (b[k].tilt - a[k].tilt) * u)
             row = list(a)
             row[k] = b[k] if t == 1 else c
-            picture(row, f"camera {k + 1} moves", 120 if t < 1 else 900)
+            picture(row, text, 120 if t < 1 else 1100)
     out[-1]["text"], out[-1]["ms"] = "no single move helps any more", 3400
     if set(best) != set(every[-1]):
         picture(best, "the best of 31 starts", 3400)
@@ -269,6 +279,7 @@ def search_frames(plan):
 def search():
     fr = search_frames(Plan.load(ROOT / "plans/shop.yaml"))
     frames, ms, done = [], [], []
+    bars, top = sum(f["ms"] > 500 for f in fr), max(f["blind_m2"] for f in fr)
     for f in fr:
         s = Ostry(840, 362)
         c = s.window(6, 6, W // 2 + 10, H // 2 + 46, "search.exe", "scope", status=[f"{f['count']} cameras", f["text"]])
@@ -282,16 +293,16 @@ def search():
         b = Box(c.x + 6, c.y + 42, c.w - 12, c.h - 50)
         s.sunken(b, o.WHITE)
         now = done if f["ms"] > 500 else [*done, f["blind_m2"]]
-        gap = (b.w - 12) // 11
+        gap = (b.w - 12) // bars
         for i, v in enumerate(now):
-            h = int(v / 27 * (b.h - 24))
+            h = int(v / top * (b.h - 24))
             s.rect(Box(b.x + 8 + i * gap, b.b - 5 - h, gap - 4, h), o.RED if v > 8 else (30, 150, 80))
-            s.text(b.x + 8 + i * gap + (gap - 4) // 2, b.b - 18 - h, f"{v:.0f}", "small", anchor="ma")
+            s.text(b.x + 8 + i * gap + (gap - 4) // 2, b.b - 18 - h, f"{v:.1f}", "small", anchor="ma")
         c = s.window(x, 210, w, 146, "result", "info")
         s.lines(c.x + 8, c.y + 5, ["good enough for its place:", "", "looks into fitting rooms:"], "ui", step=22)
         s.text(c.x + 8, c.y + 23, f"{100 * f['enough_share']:.1f} % of the floor", "leadb", o.NAVY)
         v = f["private_seen_m2"]
-        s.text(c.x + 8, c.y + 67, f"yes, {v:.1f} m2" if v > .05 else "no", "leadb", o.RED if v > .05 else (0, 110, 50))
+        s.text(c.x + 8, c.y + 67, f"yes, {v:.{1 if v >= .05 else 2}f} m2" if v else "no", "leadb", o.RED if v else (0, 110, 50))
         frames.append(s.gotowa())
         ms.append(f["ms"])
     print("search", zapisz(frames, ASSETS / "search.webp", ms, quality=76, kmin=3, kmax=5) / 1e6)
@@ -433,8 +444,7 @@ def banner():
         w = s.window(240, 8, 392, 236, "first guess, 3 cameras" if f["part"] == 0 else f"places found by the program, {f['count']} cameras", "scope")
         k = (2 * (w.w - 2)) / W
         im = f["im"].resize((2 * (w.w - 2), round(H * k)), Image.LANCZOS)
-        top = (im.height - 2 * (w.h - 2)) // 2
-        s.foto(Box(w.x + 1, w.y + 1, w.w - 2, w.h - 2), im.crop((0, top, im.width, top + 2 * (w.h - 2))))
+        s.foto(Box(w.x + 1, w.y + 1, w.w - 2, w.h - 2), im.crop((0, 0, im.width, 2 * (w.h - 2))))
         side_window(s, 638, 8, 194, f, 194)
         name = f["class"]
         r = Box(638, 206, 194, 38)

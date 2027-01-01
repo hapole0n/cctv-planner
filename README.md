@@ -2,7 +2,7 @@ English | [Polski](README.pl.md)
 
 # cctv-planner
 
-![The small shop at night from above. Three cameras light the floor in the colour of what they can do there, a person walks behind a shelf and is not seen. Then the program has moved the cameras, the dark corners are gone and the same person is seen on his whole way](docs/assets/banner.webp)
+![The small shop at night from above. Three cameras light the floor in the colour of what they can do there, a person walks behind a shelf and is not seen. Then the program has moved the cameras, less of the floor is dark and the same person is seen on his whole way](docs/assets/banner.webp)
 
 ![The person walks through the whole shop, once with cameras in three corners and once with the places found by the program. On the right the head as the camera records it, with the real number of pixels](docs/assets/walk.webp)
 

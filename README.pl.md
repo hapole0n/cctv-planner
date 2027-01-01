@@ -2,7 +2,7 @@
 
 # cctv-planner
 
-![Mały sklep nocą, widziany z góry. Trzy kamery oświetlają podłogę kolorem tego, do czego nadaje się tam obraz, człowiek przechodzi za regałem i nikt go nie widzi. Potem program przestawia kamery, ciemne kąty znikają, a tego samego człowieka widać przez całą drogę](docs/assets/banner.webp)
+![Mały sklep nocą, widziany z góry. Trzy kamery oświetlają podłogę kolorem tego, do czego nadaje się tam obraz, człowiek przechodzi za regałem i nikt go nie widzi. Potem program przestawia kamery, ciemnej podłogi jest mniej, a tego samego człowieka widać przez całą drogę](docs/assets/banner.webp)
 
 ![Człowiek obchodzi cały sklep, raz z kamerami w trzech rogach, raz z miejscami, które znalazł program. Po prawej jego głowa tak, jak zapisuje ją kamera, z prawdziwą liczbą pikseli](docs/assets/walk.webp)
 
